@@ -4,22 +4,51 @@ export type Passage = {
   content: string;
 };
 
-export type Answer = {
+export type Turn = {
+  id: string;
+  question: string;
   answer: string;
   sources: Passage[];
 };
 
-export async function ask(question: string, sessionId: string): Promise<Answer> {
-  const response = await fetch('/api/ask', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ question, session_id: sessionId }),
-  }).catch(() => {
-    throw new Error('Could not reach Lighthouse. Try again in a moment.');
+export type ChatSummary = { id: string; title: string };
+export type Chat = ChatSummary & { turns: Turn[] };
+
+export class ApiError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+  }
+}
+
+async function request<T>(path: string, body?: object, signal?: AbortSignal): Promise<T> {
+  const response = await fetch(`/api/conversations${path}`, {
+    signal,
+    ...(body && {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }),
   });
-
-  if (response.status === 422) throw new Error('Enter a question of up to 4,000 characters.');
-  if (!response.ok) throw new Error('Lighthouse is unavailable. Check the local API, PostgreSQL and Ollama.');
-
+  if (!response.ok) {
+    const error = await response.json().catch(() => null);
+    const detail = typeof error?.detail === 'string' ? error.detail : 'Could not complete the request.';
+    throw new ApiError(detail, response.status);
+  }
   return response.json();
+}
+
+export function listChats(signal: AbortSignal) {
+  return request<ChatSummary[]>('', undefined, signal);
+}
+
+export function createChat(id: string) {
+  return request<ChatSummary>('', { id });
+}
+
+export function loadChat(id: string) {
+  return request<Chat>(`/${id}`);
+}
+
+export function sendMessage(id: string, question: string, requestId: string) {
+  return request<Turn>(`/${id}/messages`, { question, request_id: requestId });
 }
