@@ -112,7 +112,12 @@ python scripts/query.py
 ### 8. Lancer l’interface web
 
 Une fois les dépendances Python installées, le corpus ingéré et PostgreSQL
-et Ollama démarrés, lance FastAPI depuis la racine du dépôt dans un terminal.
+et Ollama démarrés, applique la migration des conversations puis lance FastAPI
+depuis la racine du dépôt. La migration peut être rejouée sur la base existante.
+
+```bash
+venv/bin/python scripts/migrate_conversations.py
+```
 
 ```bash
 venv/bin/python -m uvicorn api.main:app --host 127.0.0.1 --port 8000
@@ -134,10 +139,12 @@ lockfile. Ouvre l’URL affichée par Vite, normalement
 **Send**. **Sources** déplie les passages sous chaque réponse. **Original
 documents** indique les noms des fichiers retrouvés.
 
-Vite relaie `POST /api/ask` vers FastAPI. Le pipeline cherche les passages dans
-PostgreSQL, puis demande à Ollama de générer la réponse. Les chats sont
-actuellement en mémoire. L’actualisation de la page efface leur liste côté React
-et le redémarrage de l’API efface la mémoire Python.
+Vite relaie les appels `/api/conversations` vers FastAPI. Le pipeline cherche
+les passages dans PostgreSQL, puis demande à Ollama de générer la réponse.
+Les conversations web, leurs messages et leurs extraits sont sauvegardés dans
+PostgreSQL et s’ouvrent depuis la barre latérale après un redémarrage.
+Cette interface locale utilise un profil partagé par instance. La CLI conserve
+sa mémoire de session en RAM.
 
 Voir [Architecture du chat et conception de l’historique](docs/chat-architecture.md).
 
@@ -663,7 +670,8 @@ impression subjective. On ne peut pas améliorer ce qu'on ne mesure pas.
 - [x] **5. Évaluation** — golden set 20 questions, Recall@5 / MRR / couverture
 - [ ] **6. Variantes de chunking** — tables séparées, comparées sur le golden set
 - [x] **7. Interface web et API** — chat local et passages consultables
-- [ ] **8. Conversations persistantes** — stockage PostgreSQL et réouverture des chats
+- [x] **8. Conversations persistantes en local** — stockage PostgreSQL et réouverture des chats
+- [ ] **9. Authentification multi-utilisateur** — accès aux conversations par compte
 
 > **Ordre choisi :** données propres → diversité → hybrid → rerank → **mesure** → contexte.
 > Un reranker ne sauve pas un corpus pollué : nettoyer d'abord est le gain le plus rentable.

@@ -2,13 +2,10 @@ import { StrictMode, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import Markdown from 'react-markdown';
-import { ask } from './api';
-import type { Answer } from './api';
+import { ApiError, createChat, listChats, loadChat, sendMessage } from './api';
+import type { ChatSummary, Turn } from './api';
 import { groupSources, SourceDocuments, Sources } from './Sources';
 import './styles.css';
-
-type Turn = Answer & { id: string; question: string };
-type Chat = { id: string; turns: Turn[] };
 
 function greeting() {
   const hour = new Date().getHours();
@@ -19,7 +16,13 @@ function greeting() {
 
 function Workspace() {
   const [chatId, setChatId] = useState<string>(() => crypto.randomUUID());
-  const [chats, setChats] = useState<Chat[]>([]);
+  const [chats, setChats] = useState<ChatSummary[]>([]);
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const [loadingChat, setLoadingChat] = useState(false);
+  const [historyLoading, setHistoryLoading] = useState(true);
+  const [historyError, setHistoryError] = useState('');
+  const [historyAttempt, setHistoryAttempt] = useState(0);
+  const retry = useRef<{ question: string; id: string } | null>(null);
   const [question, setQuestion] = useState('');
   const [pendingQuestion, setPendingQuestion] = useState('');
   const [error, setError] = useState('');
@@ -29,17 +32,30 @@ function Workspace() {
   const input = useRef<HTMLInputElement>(null);
   const pendingTurn = useRef<HTMLDivElement>(null);
 
-  const turns = chats.find((chat) => chat.id === chatId)?.turns ?? [];
   const sourceTurn = turns.find((turn) => turn.id === sourceTurnId) ?? turns.at(-1);
   const sources = groupSources(sourceTurn?.sources ?? []);
   const hasConversation = turns.length > 0 || Boolean(pendingQuestion);
+  const busy = Boolean(pendingQuestion) || loadingChat;
+
+  useEffect(() => {
+    const controller = new AbortController();
+    listChats(controller.signal)
+      .then((loaded) => { if (!controller.signal.aborted) setChats(loaded); })
+      .catch(() => {
+        if (!controller.signal.aborted) setHistoryError('Could not load your conversations.');
+      })
+      .finally(() => { if (!controller.signal.aborted) setHistoryLoading(false); });
+    return () => controller.abort();
+  }, [historyAttempt]);
 
   useEffect(() => {
     if (pendingQuestion) pendingTurn.current?.scrollIntoView({ block: 'start' });
   }, [pendingQuestion]);
 
-  function selectChat(id: string) {
+  function selectChat(id: string, messages: Turn[] = []) {
     setChatId(id);
+    setTurns(messages);
+    retry.current = null;
     setQuestion('');
     setError('');
     setSourceTurnId(null);
@@ -47,28 +63,60 @@ function Workspace() {
     setNavigationOpen(false);
   }
 
+  async function openChat(id: string) {
+    if (busy || id === chatId) {
+      setNavigationOpen(false);
+      return;
+    }
+    setLoadingChat(true);
+    setError('');
+    setNavigationOpen(false);
+    try {
+      const chat = await loadChat(id);
+      selectChat(chat.id, chat.turns);
+    } catch {
+      setError('Could not open this conversation.');
+    } finally {
+      setLoadingChat(false);
+    }
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const prompt = question.trim();
-    if (!prompt || pendingQuestion) return;
+    if (!prompt || busy || historyLoading) return;
 
+    const requestId = retry.current?.question === prompt ? retry.current.id : crypto.randomUUID();
+    retry.current = { question: prompt, id: requestId };
     setPendingQuestion(prompt);
     setQuestion('');
     setError('');
     try {
-      const result = await ask(prompt, chatId);
-      const turn = { id: crypto.randomUUID(), question: prompt, ...result };
-      setChats((previous) => {
-        const current = previous.find((chat) => chat.id === chatId);
-        return [
-          { id: chatId, turns: [...(current?.turns ?? []), turn] },
-          ...previous.filter((chat) => chat.id !== chatId),
-        ];
-      });
+      if (!chats.some((chat) => chat.id === chatId)) {
+        await createChat(chatId);
+      }
+      const turn = await sendMessage(chatId, prompt, requestId);
+      setTurns((previous) => previous.some(({ id }) => id === turn.id) ? previous : [...previous, turn]);
+      setChats((previous) => [
+        { id: chatId, title: turns[0]?.question.slice(0, 120) ?? prompt.slice(0, 120) },
+        ...previous.filter((chat) => chat.id !== chatId),
+      ]);
       setSourceTurnId(turn.id);
+      retry.current = null;
     } catch (failure) {
       setQuestion(prompt);
-      setError(failure instanceof Error ? failure.message : 'Something went wrong. Please try again.');
+      if (failure instanceof ApiError && failure.status === 409) {
+        try {
+          const chat = await loadChat(chatId);
+          setTurns(chat.turns);
+          setSourceTurnId(null);
+          setError('This conversation was updated. Review the messages and send your question again.');
+        } catch {
+          setError('Could not refresh this conversation.');
+        }
+      } else {
+        setError(failure instanceof ApiError ? failure.message : 'Could not reach Lighthouse. Please try again.');
+      }
     } finally {
       setPendingQuestion('');
     }
@@ -85,23 +133,34 @@ function Workspace() {
           className="new-chat"
           type="button"
           onClick={() => { selectChat(crypto.randomUUID()); input.current?.focus(); }}
-          disabled={Boolean(pendingQuestion)}
+          disabled={busy}
         >
           <span aria-hidden="true">+</span> New chat
         </button>
         <div className="history">
           <h2>Conversations</h2>
-          {chats.length === 0 && <p>Your chats will appear here.</p>}
+          {historyLoading && <p role="status">Loading conversations…</p>}
+          {historyError && (
+            <>
+              <p role="alert">{historyError}</p>
+              <button className="history-item" type="button" disabled={busy} onClick={() => {
+                setHistoryError('');
+                setHistoryLoading(true);
+                setHistoryAttempt((attempt) => attempt + 1);
+              }}>Retry</button>
+            </>
+          )}
+          {!historyLoading && !historyError && chats.length === 0 && <p>Your chats will appear here.</p>}
           {chats.map((chat) => (
             <button
               className="history-item"
               key={chat.id}
               type="button"
               aria-current={chat.id === chatId ? 'true' : undefined}
-              onClick={() => selectChat(chat.id)}
-              disabled={Boolean(pendingQuestion)}
+              onClick={() => openChat(chat.id)}
+              disabled={busy}
             >
-              {chat.turns[0].question}
+              {chat.title}
             </button>
           ))}
         </div>
@@ -183,11 +242,12 @@ function Workspace() {
               placeholder="Ask anything…"
               value={question}
               maxLength={4000}
-              readOnly={Boolean(pendingQuestion)}
+              readOnly={busy}
               onChange={(event) => setQuestion(event.target.value)}
             />
-            <button type="submit" disabled={Boolean(pendingQuestion) || !question.trim()}>Send</button>
+            <button type="submit" disabled={busy || historyLoading || !question.trim()}>Send</button>
           </div>
+          {loadingChat && <p role="status">Opening conversation…</p>}
           {error && <p className="error" role="alert">{error}</p>}
         </form>
       </main>

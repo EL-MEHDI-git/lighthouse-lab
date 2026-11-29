@@ -1,45 +1,40 @@
 # Architecture du chat et conception de l’historique
 
-## Fonctionnement actuel
+## Parcours du chat web
 
 ```mermaid
 flowchart LR
-    Web["React dans le navigateur"] -->|"POST /api/ask"| Vite["Proxy Vite · 5173"]
+    Web["React dans le navigateur"] -->|"/api/conversations"| Vite["Proxy Vite · 5173"]
     Vite --> API["FastAPI · 8000"]
     API --> RAG["RAGPipeline"]
     CLI["CLI Python"] --> RAG
     RAG -->|"Recherche hybride"| DB[("PostgreSQL + pgvector")]
     RAG -->|"Génération"| Ollama["Ollama"]
-    RAG --- RAM["Mémoire par session en RAM"]
+    API -->|"Conversations, messages et passages"| DB
 ```
 
-1. [React](../web/src/main.tsx) crée un UUID pour chaque chat. La requête contient
-   la question et cet UUID sous la clé `session_id`.
-2. [FastAPI](../api/main.py) valide la question et appelle
-   [`RAGPipeline.ask()`](../core/rag/pipeline.py). La recherche utilise la question
-   seule. Le modèle reçoit le contexte documentaire et jusqu’aux cinq derniers
-   messages de la session.
-3. L’API renvoie la réponse et les passages retrouvés avec leur identifiant, le
-   nom du fichier source et le texte de l’extrait. L’interface regroupe ces
-   passages par document pour chaque réponse. Certains résultats peuvent être
-   écartés du prompt par la limite de taille du contexte.
-4. React garde la liste des chats dans l’onglet jusqu’à son actualisation.
-   [La mémoire Python](../core/memory/conversation.py) garde les vingt derniers
-   messages de chaque session, soit jusqu’à dix échanges, jusqu’à l’arrêt du
-   processus. Actuellement, PostgreSQL contient le corpus et ses embeddings.
+1. [React](../web/src/main.tsx) charge la liste des conversations au démarrage.
+   Au premier envoi d’un nouveau chat, React crée sa conversation via l’API.
+2. [FastAPI](../api/main.py) charge jusqu’aux cinq derniers messages depuis
+   PostgreSQL et les transmet au [pipeline RAG](../core/rag/pipeline.py).
+   La recherche documentaire utilise la question seule.
+3. Après génération, l’API sauvegarde la question, la réponse et les passages
+   retrouvés. Certains passages peuvent être écartés du prompt par la limite de
+   taille du contexte documentaire. React affiche les extraits sous la réponse.
+4. Sélectionner un chat dans la barre latérale recharge ses échanges et ses
+   extraits depuis PostgreSQL, y compris après un redémarrage.
 
-## Évolution proposée
+La CLI et l’endpoint historique `POST /api/ask` gardent
+[leur mémoire en RAM](../core/memory/conversation.py) par session.
 
-Le premier jalon est de pouvoir rouvrir un chat avec ses questions, ses réponses
-et ses passages après l’actualisation du navigateur ou le redémarrage de l’API.
-PostgreSQL deviendra la source de référence des échanges pour l’interface web.
+## Conversations persistantes
 
-### Données à conserver
+### Données conservées
 
-| Élément | Champs proposés | Rôle |
+| Élément | Champs principaux | Rôle |
 |---|---|---|
 | `conversations` | UUID, propriétaire, titre, dates de création et de modification, version | Lister les chats du propriétaire par activité récente et contrôler les écritures concurrentes |
-| `messages` | ID, conversation, position, rôle, texte, date, identifiant de requête, sources pour le rôle assistant | Rejouer les échanges dans l’ordre et reconnaître une soumission déjà enregistrée |
+| `conversation_messages` | Conversation, position, rôle, texte, date, identifiant de requête, sources pour le rôle assistant | Rejouer les échanges dans l’ordre et reconnaître une soumission déjà enregistrée |
 
 Chaque réponse conserve une copie des passages affichés, avec le nom du fichier
 et le texte de l’extrait. Un nouveau découpage ou une réingestion du corpus
@@ -47,21 +42,22 @@ pourra modifier les identifiants des chunks en base sans affecter l’affichage
 d’une ancienne conversation. Les URL et références PDF pourront enrichir ces
 métadonnées lorsqu’elles seront disponibles.
 
-La migration s’appliquera à la base existante. Chaque message référencera sa conversation et sa position sera unique
-dans le chat.
-Un index par propriétaire et date de modification servira à la liste des chats.
+La [migration](../core/db/migrations/001_conversations.sql) ajoute les tables à la
+base existante. La position est unique dans un chat et la liste utilise un
+index par propriétaire et date de modification.
 
-### API et interface proposées
+### API et interface
 
 | Appel | Comportement |
 |---|---|
 | `GET /api/conversations` | Charger les chats du propriétaire courant pour la barre latérale |
-| `POST /api/conversations` | Créer un chat et retourner son UUID |
+| `POST /api/conversations` | Créer un chat à partir de son UUID client et retourner sa fiche |
 | `GET /api/conversations/{id}` | Charger le chat, ses messages ordonnés et leurs sources |
-| `POST /api/conversations/{id}/messages` | Poser une question, enregistrer l’échange et retourner les messages créés |
+| `POST /api/conversations/{id}/messages` | Poser une question, enregistrer l’échange et retourner l’échange enregistré |
 
-Pour le jalon local, l’API attribuera les conversations à un profil local configuré
-côté serveur. Pour ouvrir l’application à plusieurs personnes, l’API devra
+L’API rattache les chats au profil local défini par `LIGHTHOUSE_LOCAL_OWNER`,
+avec `local` par défaut. Toute personne qui accède à cette instance partage ce
+profil. Pour ouvrir l’application à plusieurs personnes, l’API devra
 résoudre le propriétaire depuis une identité authentifiée et vérifier son accès
 pour chaque lecture et écriture. Le client transmettra l’identifiant de la
 conversation. L’identité du propriétaire viendra du serveur.
@@ -69,8 +65,7 @@ conversation. L’identité du propriétaire viendra du serveur.
 ### Enregistrer un échange
 
 1. L’API lit la conversation, sa version et ses messages récents. Le pipeline
-   reçoit cet historique pour construire son prompt. Le chemin web persistant
-   pourra ainsi reprendre une conversation après un redémarrage.
+   reçoit cet historique pour construire son prompt. Le chemin web reprend ainsi une conversation après un redémarrage.
 2. Après la génération, une transaction courte vérifie la version et enregistre
    ensemble la question, la réponse, les passages et la nouvelle version. Si
    la génération échoue, l’interface laisse la question disponible pour réessayer.

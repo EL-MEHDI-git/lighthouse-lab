@@ -66,45 +66,29 @@ class RAGPipeline:
         Returns:
             Dictionnaire avec la réponse, le contexte et les sources
         """
-        # Récupérer ou créer la mémoire de conversation
         memory = self.get_or_create_conversation(session_id)
-        
-        # Récupérer le contexte pertinent (une seule recherche)
+        history = memory.get_context_string(max_messages=5) if include_history else ""
+        result = self.answer(question, history)
+        memory.add_message("user", question)
+        memory.add_message("assistant", result["answer"], {"context": result["context"]})
+        return {**result, "session_id": session_id}
+
+    def answer(self, question: str, history: str = "") -> dict:
+        """Génère une réponse à partir de la question et d'un historique fourni."""
         results = search(question, self.top_k, self.domain)
         context = build_context(results, self.max_context_length)
-        
-        # Construire le prompt avec l'historique si nécessaire
         user_prompt = RAG_USER_PROMPT.format(question=question)
-        
-        if include_history and memory.get_message_count() > 0:
-            history_context = memory.get_context_string(max_messages=5)
-            user_prompt = f"Conversation history:\n{history_context}\n\n{user_prompt}"
-        
-        # Construire le prompt système avec le contexte
-        system_prompt = RAG_SYSTEM_PROMPT.format(context=context)
-        
-        # Générer la réponse
+        if history:
+            user_prompt = f"Conversation history:\n{history}\n\n{user_prompt}"
+
         response = generate_response(
             prompt=user_prompt,
-            system_prompt=system_prompt,
+            system_prompt=RAG_SYSTEM_PROMPT.format(context=context),
             model=self.model,
-            temperature=self.temperature
+            temperature=self.temperature,
         )
-        
-        # Sauvegarder dans la mémoire
-        memory.add_message("user", question)
-        memory.add_message("assistant", response, {"context": context})
-        
-        # Récupérer les sources (déjà calculées, aucune requête supplémentaire)
-        sources = results
-        
-        return {
-            "answer": response,
-            "context": context,
-            "sources": sources,
-            "session_id": session_id
-        }
-    
+        return {"answer": response, "context": context, "sources": results}
+
     def clear_session(self, session_id: str):
         """Efface l'historique d'une session."""
         if session_id in self.conversations:
