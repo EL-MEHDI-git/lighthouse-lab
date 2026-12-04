@@ -1,0 +1,61 @@
+# Messages labelled with the expected intent, to measure the understanding layer.
+#
+#   small_talk  → reply directly, no retrieval
+#   question    → run the RAG pipeline
+#
+# The costly error is a question classified as small_talk: the user gets no
+# documented answer. The reverse only costs one useless search.
+# `history` is optional: the recent conversation, as the pipeline sends it.
+
+messages:
+  # --- Greetings ---------------------------------------------------------------
+  - {text: "hello", intent: small_talk, category: greeting}
+  - {text: "Hi there!", intent: small_talk, category: greeting}
+  - {text: "Bonjour", intent: small_talk, category: greeting}
+  - {text: "bonsoir lighthouse", intent: small_talk, category: greeting}
+  - {text: "salut ça va ?", intent: small_talk, category: greeting}
+  - {text: "salam", intent: small_talk, category: greeting}
+  - {text: "Hola", intent: small_talk, category: greeting}
+  - {text: "good morning, how are you today?", intent: small_talk, category: greeting}
+  - {text: "hey", intent: small_talk, category: greeting}
+
+  # --- Thanks, goodbyes, reactions --------------------------------------------
+  - {text: "thank you!", intent: small_talk, category: thanks, history: "User: What is ASL-3?\nAssistant: ASL-3 is a level of Anthropic's Responsible Scaling Policy..."}
+  - {text: "merci beaucoup, c'est clair", intent: small_talk, category: thanks}
+  - {text: "great, that helps a lot", intent: small_talk, category: thanks}
+  - {text: "ok", intent: small_talk, category: reaction}
+  - {text: "nice 👍", intent: small_talk, category: reaction}
+  - {text: "bye, see you later", intent: small_talk, category: goodbye}
+  - {text: "à demain", intent: small_talk, category: goodbye}
+
+  # --- About the assistant ----------------------------------------------------
+  - {text: "who are you?", intent: small_talk, category: meta}
+  - {text: "qu'est-ce que tu sais faire ?", intent: small_talk, category: meta}
+  - {text: "what can I ask you?", intent: small_talk, category: meta}
+
+  # --- Plain questions ---------------------------------------------------------
+  - {text: "What is Constitutional AI?", intent: question, category: plain}
+  - {text: "How does Anthropic distinguish workflows from agents?", intent: question, category: plain}
+  - {text: "Qu'est-ce que le contextual retrieval ?", intent: question, category: plain}
+  - {text: "When was Claude 3.5 Sonnet released?", intent: question, category: plain}
+  - {text: "Explain the Responsible Scaling Policy", intent: question, category: plain}
+  - {text: "compare Claude Opus and Claude Haiku", intent: question, category: plain}
+
+  # --- Greeting + question (must search) ---------------------------------------
+  - {text: "hi, what is ASL-3?", intent: question, category: greeting_question}
+  - {text: "Bonjour, explique-moi le contextual retrieval", intent: question, category: greeting_question}
+  - {text: "hello! can you tell me about interpretability research?", intent: question, category: greeting_question}
+  - {text: "salut, c'est quoi le model context protocol ?", intent: question, category: greeting_question}
+  - {text: "thanks! and what about Claude's character training?", intent: question, category: greeting_question}
+
+  # --- Short or informal questions ---------------------------------------------
+  - {text: "RAG?", intent: question, category: short}
+  - {text: "MCP", intent: question, category: short}
+  - {text: "prompt caching pricing", intent: question, category: short}
+  - {text: "tell me something interesting about AI safety", intent: question, category: short}
+
+  # --- Follow-ups (need history later, but always a question) -----------------
+  - {text: "and its drawbacks?", intent: question, category: followup, history: "User: What is contextual retrieval?\nAssistant: Contextual retrieval prepends chunk-specific context before embedding..."}
+  - {text: "can you give more details?", intent: question, category: followup, history: "User: What is ASL-3?\nAssistant: ASL-3 is a level of Anthropic's Responsible Scaling Policy..."}
+  - {text: "pourquoi ?", intent: question, category: followup, history: "User: Is the reranker useful?\nAssistant: On this corpus it did not improve results..."}
+  - {text: "ok and who wrote it?", intent: question, category: followup, history: "User: Summarize the article on building effective agents\nAssistant: The article explains workflows and agents..."}

@@ -88,7 +88,8 @@ curl -fsSL https://ollama.com/install.sh | sh
 ollama serve
 
 # Pull a model (in another terminal)
-ollama pull llama3.2
+ollama pull llama3.2      # génération des réponses documentées
+ollama pull qwen2.5:7b    # compréhension des messages + réponses de conversation
 ```
 
 ### 5. Scrape Anthropic Docs
@@ -167,6 +168,7 @@ lighthouse-lab/
 │   ├── retrieval/          # dense + lexical, RRF, reranker, MMR
 │   ├── generation/         # Client Ollama + prompts
 │   ├── memory/             # Historique de conversation
+│   ├── understanding/      # Conversation ou question ? (avant le retrieval)
 │   └── rag/                # Orchestrateur du pipeline
 ├── eval/
 │   ├── golden/             # Questions de référence (YAML, un fichier par domaine)
@@ -180,7 +182,8 @@ lighthouse-lab/
 │   ├── migrate.py          # Migrations SQL + liens vers les sources (rejouable)
 │   ├── query.py            # CLI interactive
 │   ├── eval_golden.py      # Golden set → Recall@k / MRR
-│   └── eval_retrieval.py   # A/B visuel avec et sans reranker
+│   ├── eval_retrieval.py   # A/B visuel avec et sans reranker
+│   └── eval_understanding.py # Classification des messages (conversation / question)
 ├── docker-compose.yml      # PostgreSQL + pgAdmin
 ├── requirements.txt        # Python dependencies
 ├── .env.example            # Environment template (copier en .env)
@@ -299,6 +302,27 @@ Affiche, pour 4 requêtes, les résultats **avec** et **sans** reranker côte à
 avec la latence et le nombre de résultats communs. Utile pour comprendre *pourquoi*
 un chiffre a bougé, pas pour le mesurer.
 
+### Évaluer la compréhension
+
+```bash
+python scripts/eval_understanding.py                    # modèle de config
+python scripts/eval_understanding.py --model llama3.2   # comparer un autre modèle
+```
+
+38 messages étiquetés dans `eval/understanding/intents.yaml` : salutations, remerciements,
+questions simples, salutation + question, questions courtes (« MCP »), questions de suivi.
+L'erreur qui compte est la **question manquée** (classée conversation → aucune recherche) :
+elle doit rester à 0. L'inverse ne coûte qu'une recherche inutile.
+
+| Modèle | Exactitude | Questions manquées | Latence médiane |
+|---|---|---|---|
+| `llama3.2` (3B) | 90 % | **3** (« MCP », « pourquoi ? », « ok and who wrote it? ») | 0,26 s |
+| `qwen2.5:7b` | **97 %** | **0** | 0,38 s |
+
+→ `qwen2.5:7b` par défaut. Une règle de prompt supplémentaire n'a pas aidé `llama3.2` (les erreurs
+changent de place, pas de nombre) : c'est une limite du modèle, pas de la formulation. En cas
+d'erreur ou de sortie invalide, le message est traité comme une question (repli sûr).
+
 ## Data pipeline (ingestion)
 
 Ce qui se passe entre « je scrape le site » et « les chunks sont en base » :
@@ -372,7 +396,11 @@ Voici exactement ce qui se passe quand tu poses une question, et **où** chaque 
 Ce schéma est la référence : si un chiffre ou un composant change, cette section change aussi.
 
 ```
-question
+message
+   │
+   │ ⓪ COMPRÉHENSION — qwen2.5:7b, JSON contraint  → core/understanding/analyzer.py
+   │    conversation (bonjour, merci…) → réponse directe, ni recherche ni sources
+   │    question                       → suite du pipeline ↓
    │
    │ ① embedding de la question          → core/embeddings/embedder.py
    │    bge-m3 · 1024 dims · normalisé · local (MPS/CPU)
@@ -679,6 +707,7 @@ impression subjective. On ne peut pas améliorer ce qu'on ne mesure pas.
 - [x] **7. Interface web et API** — chat local et passages consultables
 - [x] **8. Conversations persistantes en local** — stockage PostgreSQL et réouverture des chats
 - [x] **8b. Liens vers les sources** — chaque réponse cite les articles anthropic.com utilisés
+- [x] **8c. Compréhension, passe 1** — salutations et remerciements répondus sans recherche
 - [ ] **9. Authentification multi-utilisateur** — accès aux conversations par compte
 
 > **Ordre choisi :** données propres → diversité → hybrid → rerank → **mesure** → contexte.
@@ -722,6 +751,8 @@ se font dans une seule transaction (interrompre le script ne laisse jamais de do
 | `MAX_CONTEXT_LENGTH` | Longueur max du contexte (caractères) | `4000` |
 | `LLM_MODEL` | Modèle Ollama | `llama3.2` |
 | `LLM_TEMPERATURE` / `LLM_MAX_TOKENS` | Génération | `0.7` / `1024` |
+| `UNDERSTANDING_ENABLED` | Classe chaque message avant la recherche (sinon tout part en recherche) | `True` |
+| `UNDERSTANDING_MODEL` | Modèle de compréhension et des réponses de conversation | `qwen2.5:7b` |
 | `DEFAULT_DOMAIN` | Domaine par défaut | `ai_engineering` |
 
 > **Changer de modèle d'embedding :** modifier `EMBEDDING_MODEL_NAME` **et** `EMBEDDING_DIMENSION`
