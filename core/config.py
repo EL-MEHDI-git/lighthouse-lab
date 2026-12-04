@@ -70,6 +70,20 @@ RERANK_MODEL = "BAAI/bge-reranker-v2-m3"
 RERANK_CANDIDATES = 40             # Candidats envoyés au cross-encoder (coût = O(n))
 
 # =============================================================================
+# COMPRÉHENSION DE LA DEMANDE (avant le retrieval)
+# =============================================================================
+# Un appel LLM classe chaque message : conversation (salutation, remerciement…)
+# → réponse directe sans recherche ; question → pipeline RAG.
+# Le même modèle écrit les réponses de conversation.
+# False = tout message part en recherche (comportement d'origine).
+# Modèle : qwen2.5:7b. Mesuré sur eval/understanding/intents.yaml (38 messages),
+# llama3.2 (3B) classe 3 vraies questions en small_talk (« MCP », « pourquoi ? »…),
+# qwen2.5:7b aucune, pour +0,12 s par message. Si le modèle est absent, l'appel
+# échoue et le message part en recherche (repli sûr).
+UNDERSTANDING_ENABLED = True
+UNDERSTANDING_MODEL = os.getenv("UNDERSTANDING_MODEL", "qwen2.5:7b")
+
+# =============================================================================
 # MÉMOIRE DE CONVERSATION
 # =============================================================================
 MEMORY_MAX_HISTORY = 20            # Nombre max de messages conservés par session

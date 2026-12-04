@@ -8,11 +8,14 @@ from core.config import (
     MAX_CONTEXT_LENGTH,
     LLM_MODEL,
     DEFAULT_DOMAIN,
+    UNDERSTANDING_ENABLED,
+    UNDERSTANDING_MODEL,
 )
 from core.retrieval.search import search, build_context
 from core.generation.llm_client import generate_response
-from core.generation.prompts import RAG_SYSTEM_PROMPT, RAG_USER_PROMPT
+from core.generation.prompts import RAG_SYSTEM_PROMPT, RAG_USER_PROMPT, SMALL_TALK_SYSTEM_PROMPT
 from core.memory.conversation import ConversationMemory
+from core.understanding import Intent, understand
 
 
 class RAGPipeline:
@@ -74,7 +77,16 @@ class RAGPipeline:
         return {**result, "session_id": session_id}
 
     def answer(self, question: str, history: str = "") -> dict:
-        """Génère une réponse à partir de la question et d'un historique fourni."""
+        """
+        Génère une réponse à partir de la question et d'un historique fourni.
+
+        1. Compréhension : conversation ou question documentaire ?
+        2. Conversation → réponse directe, sans recherche ni sources.
+        3. Question → recherche hybride, contexte, génération.
+        """
+        if UNDERSTANDING_ENABLED and understand(question, history).intent == Intent.SMALL_TALK:
+            return self._small_talk(question, history)
+
         results = search(question, self.top_k, self.domain)
         context = build_context(results, self.max_context_length)
         user_prompt = RAG_USER_PROMPT.format(question=question)
@@ -87,7 +99,23 @@ class RAGPipeline:
             model=self.model,
             temperature=self.temperature,
         )
-        return {"answer": response, "context": context, "sources": results}
+        return {"answer": response, "context": context, "sources": results, "intent": Intent.QUESTION}
+
+    def _small_talk(self, message: str, history: str) -> dict:
+        """Répond à un message de conversation sans lancer la recherche."""
+        # Rôles explicites : sinon le modèle confond qui remercie qui.
+        prompt = f'The user says: "{message}"\n\nWrite Lighthouse\'s reply.'
+        if history:
+            prompt = f"Conversation so far:\n{history}\n\n{prompt}"
+        # Même modèle que la compréhension (déjà chargé) : llama3.2 confondait
+        # les rôles et répondait dans la langue de l'historique.
+        response = generate_response(
+            prompt=prompt,
+            system_prompt=SMALL_TALK_SYSTEM_PROMPT,
+            model=UNDERSTANDING_MODEL,
+            temperature=self.temperature,
+        )
+        return {"answer": response, "context": "", "sources": [], "intent": Intent.SMALL_TALK}
 
     def clear_session(self, session_id: str):
         """Efface l'historique d'une session."""

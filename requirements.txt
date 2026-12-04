@@ -20,6 +20,7 @@ ollama>=0.1.0
 
 # Utilities
 python-dotenv>=1.0.0
+pyyaml>=6.0
 rich>=13.0.0
 
 # Local web API

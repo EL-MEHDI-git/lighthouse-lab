@@ -1,0 +1,29 @@
+{
+  "timestamp": "2026-12-04_005927",
+  "model": "qwen2.5:7b",
+  "dataset": "intents.yaml",
+  "messages": 38,
+  "accuracy": 0.974,
+  "missed_questions": 0,
+  "useless_searches": 1,
+  "latency_median_s": 0.378,
+  "latency_max_s": 0.505,
+  "by_category": {
+    "greeting": "9/9",
+    "thanks": "3/3",
+    "reaction": "2/2",
+    "goodbye": "2/2",
+    "meta": "2/3",
+    "plain": "6/6",
+    "greeting_question": "5/5",
+    "short": "4/4",
+    "followup": "4/4"
+  },
+  "errors": [
+    {
+      "text": "what can I ask you?",
+      "expected": "small_talk",
+      "predicted": "question"
+    }
+  ]
+}

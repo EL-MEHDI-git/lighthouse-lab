@@ -9,7 +9,7 @@ flowchart LR
     API --> RAG["RAGPipeline"]
     CLI["CLI Python"] --> RAG
     RAG -->|"Recherche hybride"| DB[("PostgreSQL + pgvector")]
-    RAG -->|"Génération"| Ollama["Ollama"]
+    RAG -->|"Compréhension et génération"| Ollama["Ollama"]
     API -->|"Conversations, messages et passages"| DB
 ```
 
@@ -17,11 +17,14 @@ flowchart LR
    Au premier envoi d’un nouveau chat, React crée sa conversation via l’API.
 2. [FastAPI](../api/main.py) charge jusqu’aux cinq derniers messages depuis
    PostgreSQL et les transmet au [pipeline RAG](../core/rag/pipeline.py).
-   La recherche documentaire utilise la question seule.
-3. Après génération, l’API sauvegarde la question, la réponse et les passages
+3. La [couche de compréhension](../core/understanding/analyzer.py) classe le
+   message. Une salutation, un remerciement ou « qui es-tu ? » reçoit une réponse
+   directe, sans recherche ni sources. Une question part en recherche
+   documentaire, qui utilise la question seule.
+4. Après génération, l’API sauvegarde la question, la réponse et les passages
    retrouvés. Certains passages peuvent être écartés du prompt par la limite de
    taille du contexte documentaire. React affiche les extraits sous la réponse.
-4. Sélectionner un chat dans la barre latérale recharge ses échanges et ses
+5. Sélectionner un chat dans la barre latérale recharge ses échanges et ses
    extraits depuis PostgreSQL, y compris après un redémarrage.
 
 La CLI et l’endpoint historique `POST /api/ask` gardent

@@ -55,6 +55,32 @@ def generate_response(
         raise Exception(f"Erreur lors de la génération: {e}")
 
 
+def generate_json(
+    prompt: str,
+    schema: dict,
+    system_prompt: Optional[str] = None,
+    model: Optional[str] = None,
+) -> str:
+    """
+    Génère une sortie JSON contrainte par un schéma (structured outputs d'Ollama).
+
+    Température 0 : on veut une décision stable, pas de la créativité.
+    Retourne le texte JSON brut ; la validation est faite par l'appelant.
+    """
+    messages = []
+    if system_prompt:
+        messages.append({"role": "system", "content": system_prompt})
+    messages.append({"role": "user", "content": prompt})
+
+    response = get_ollama_client().chat(
+        model=model or LLM_MODEL,
+        messages=messages,
+        format=schema,
+        options={"temperature": 0},
+    )
+    return response["message"]["content"]
+
+
 def list_available_models() -> list[str]:
     """Liste les modèles disponibles dans Ollama."""
     client = get_ollama_client()
