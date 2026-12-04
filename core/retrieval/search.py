@@ -9,15 +9,23 @@ et formate le contexte envoyé au LLM.
 from typing import Optional
 
 from core.config import HYBRID_ENABLED, TOP_K, MAX_CONTEXT_LENGTH
+from core.db.connection import attach_source_urls, get_connection
 from core.retrieval.hybrid_search import hybrid_search
 from core.retrieval.vector_search import vector_search
 
 
 def search(query: str, top_k: int = TOP_K, domain: Optional[str] = None) -> list[dict]:
-    """Recherche les chunks les plus pertinents (hybride ou dense)."""
+    """Recherche les chunks les plus pertinents (hybride ou dense), avec l'URL de leur document."""
     if HYBRID_ENABLED:
-        return hybrid_search(query, top_k, domain)
-    return vector_search(query, top_k, domain)
+        results = hybrid_search(query, top_k, domain)
+    else:
+        results = vector_search(query, top_k, domain)
+
+    conn = get_connection()
+    try:
+        return attach_source_urls(conn, results)
+    finally:
+        conn.close()
 
 
 def build_context(results: list[dict], max_length: int = MAX_CONTEXT_LENGTH) -> str:
