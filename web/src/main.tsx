@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client';
 import Markdown from 'react-markdown';
 import { ApiError, createChat, listChats, loadChat, sendMessage } from './api';
 import type { ChatSummary, Turn } from './api';
-import { groupSources, SourceDocuments, Sources } from './Sources';
+import { groupSources, SourceDocuments, SourceLinks, Sources } from './Sources';
 import './styles.css';
 
 function greeting() {
@@ -203,15 +203,21 @@ function Workspace() {
                       <div className="answer" aria-label="Lighthouse response">
                         <Markdown>{turn.answer}</Markdown>
                         {documents.length > 0 && (
-                          <details
-                            className="inline-sources"
-                            onToggle={(event) => {
-                              if (event.currentTarget.open) setSourceTurnId(turn.id);
-                            }}
-                          >
-                            <summary className="sources-toggle">Sources · {documents.length}</summary>
-                            <Sources documents={documents} />
-                          </details>
+                          <footer className="answer-sources">
+                            <h3>Sources</h3>
+                            <SourceLinks documents={documents} />
+                            <details
+                              className="inline-sources"
+                              onToggle={(event) => {
+                                if (event.currentTarget.open) setSourceTurnId(turn.id);
+                              }}
+                            >
+                              <summary className="sources-toggle">
+                                Show passages · {turn.sources.length}
+                              </summary>
+                              <Sources documents={documents} />
+                            </details>
+                          </footer>
                         )}
                       </div>
                     </div>
@@ -259,10 +265,7 @@ function Workspace() {
         </div>
         {sourceTurn && <p className="source-question">{sourceTurn.question}</p>}
         {sources.length ? (
-          <>
-            <SourceDocuments documents={sources} />
-            <p className="source-empty">Original links are unavailable for this corpus.</p>
-          </>
+<SourceDocuments documents={sources} />
         ) : (
           <p className="source-empty">{sourceTurn ? 'No documents were retrieved.' : 'Documents appear here after a response.'}</p>
         )}

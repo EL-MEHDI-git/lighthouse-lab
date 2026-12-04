@@ -8,7 +8,7 @@ Le navigateur appelle une API HTTP Python. L’API utilise
 Avec PostgreSQL et Ollama démarrés, depuis la racine du dépôt :
 
 ```sh
-venv/bin/python scripts/migrate_conversations.py
+venv/bin/python scripts/migrate.py
 venv/bin/python -m uvicorn api.main:app --host 127.0.0.1 --port 8000
 ```
 
@@ -21,8 +21,9 @@ npm run dev
 ```
 
 Ouvre l’URL affichée par Vite, saisis une question et clique sur **Send**.
-Ouvre **Sources** sous une réponse pour consulter les extraits sur place.
-Le panneau latéral indique les documents d’origine et leurs noms de fichiers. **New chat** démarre une autre conversation. La
+Sous chaque réponse, **Sources** liste les articles utilisés avec un lien vers
+anthropic.com, et **Show passages** déplie les extraits sur place.
+Le panneau latéral reprend les documents d’origine et leurs liens. **New chat** démarre une autre conversation. La
 navigation permet de retrouver les conversations sauvegardées après actualisation.
 
 Pour préparer une nouvelle installation, installe les dépendances Python

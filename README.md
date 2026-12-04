@@ -112,11 +112,13 @@ python scripts/query.py
 ### 8. Lancer l’interface web
 
 Une fois les dépendances Python installées, le corpus ingéré et PostgreSQL
-et Ollama démarrés, applique la migration des conversations puis lance FastAPI
-depuis la racine du dépôt. La migration peut être rejouée sur la base existante.
+et Ollama démarrés, applique les migrations puis lance FastAPI depuis la racine
+du dépôt. `migrate.py` applique tous les fichiers de `core/db/migrations/`,
+enregistre l’URL d’origine de chaque document et l’ajoute aux réponses déjà
+sauvegardées. Il peut être rejoué sans risque.
 
 ```bash
-venv/bin/python scripts/migrate_conversations.py
+venv/bin/python scripts/migrate.py
 ```
 
 ```bash
@@ -136,8 +138,9 @@ npm run dev
 `npm ci` prépare les dépendances au premier lancement et après un changement du
 lockfile. Ouvre l’URL affichée par Vite, normalement
 [http://127.0.0.1:5173/](http://127.0.0.1:5173/), pose une question et clique sur
-**Send**. **Sources** déplie les passages sous chaque réponse. **Original
-documents** indique les noms des fichiers retrouvés.
+**Send**. Sous chaque réponse, **Sources** liste les articles utilisés avec un
+lien vers anthropic.com, et **Show passages** déplie les extraits retrouvés.
+**Original documents** reprend ces articles dans le panneau latéral.
 
 Vite relaie les appels `/api/conversations` vers FastAPI. Le pipeline cherche
 les passages dans PostgreSQL, puis demande à Ollama de générer la réponse.
@@ -174,6 +177,7 @@ lighthouse-lab/
 ├── scripts/
 │   ├── scrape_anthropic.py # Web scraper (trafilatura)
 │   ├── ingest.py           # Ingestion + déduplication
+│   ├── migrate.py          # Migrations SQL + liens vers les sources (rejouable)
 │   ├── query.py            # CLI interactive
 │   ├── eval_golden.py      # Golden set → Recall@k / MRR
 │   └── eval_retrieval.py   # A/B visuel avec et sans reranker
@@ -311,7 +315,7 @@ Ce qui se passe entre « je scrape le site » et « les chunks sont en base » :
 | ② Chargement | `core/ingestion/loader.py` | lit `data/raw/ai_engineering/*.md` | 486 documents |
 | ③ Chunking | `core/ingestion/chunking.py` | découpe par titres Markdown, filtre `< 150` chars, dédup MD5 | **6 942 chunks** |
 | ④ Embeddings | `core/embeddings/embedder.py` | bge-m3, par lots de 16, normalisés | 6 942 × 1024 dims |
-| ⑤ Insertion | `core/db/connection.py` | `execute_values` + `commit()` unique | **6 942 lignes** |
+| ⑤ Insertion | `core/db/connection.py` | `execute_values` + `commit()` unique, URL d'origine dans `sources` | **6 942 lignes** |
 
 **Propriétés importantes :**
 
@@ -320,6 +324,9 @@ Ce qui se passe entre « je scrape le site » et « les chunks sont en base » :
 - **Atomique** — tout est inséré à l'étape ⑤. Une interruption (Ctrl+C, fermeture VS Code, crash)
   laisse la base dans son état précédent : jamais de corpus à moitié écrit.
 - **Rejouable** — `ingest.py` est idempotent, on peut le relancer sans risque.
+- **Liens vers les sources** — le scraper écrit `Source: <url>` en tête de chaque fichier. Le loader
+  le lit et l'ingestion l'enregistre dans la table `sources` (un document = une ligne), dans la même
+  transaction que les chunks. La recherche ajoute cette `url` à chaque passage retourné.
 - **Config du scraper dans le script** — `MAX_ARTICLES`, `REQUEST_DELAY` et `MIN_CONTENT_LENGTH`
   sont en haut de `scripts/scrape_anthropic.py` (ce sont des réglages de scraping, pas du RAG).
 
@@ -671,6 +678,7 @@ impression subjective. On ne peut pas améliorer ce qu'on ne mesure pas.
 - [ ] **6. Variantes de chunking** — tables séparées, comparées sur le golden set
 - [x] **7. Interface web et API** — chat local et passages consultables
 - [x] **8. Conversations persistantes en local** — stockage PostgreSQL et réouverture des chats
+- [x] **8b. Liens vers les sources** — chaque réponse cite les articles anthropic.com utilisés
 - [ ] **9. Authentification multi-utilisateur** — accès aux conversations par compte
 
 > **Ordre choisi :** données propres → diversité → hybrid → rerank → **mesure** → contexte.

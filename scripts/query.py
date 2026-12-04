@@ -60,7 +60,8 @@ def main():
             if result["sources"]:
                 console.print("\n[bold]📚 Sources:[/bold]")
                 for source in result["sources"]:
-                    console.print(f"  • {source['source']} (similarité: {source['similarity']:.2f})")
+                    link = f" → {source['url']}" if source.get("url") else ""
+                    console.print(f"  • {source['source']} (similarité: {source['similarity']:.2f}){link}")
             
             console.print()
             

@@ -1,4 +1,15 @@
+import re
 from pathlib import Path
+from typing import Optional
+
+# Le scraper écrit l'URL d'origine en tête de fichier : « Source: https://… »
+SOURCE_URL_PATTERN = re.compile(r"^Source:\s*(https?://\S+)\s*$", re.MULTILINE)
+
+
+def extract_source_url(content: str) -> Optional[str]:
+    """Retourne l'URL d'origine déclarée dans l'en-tête du document, si présente."""
+    match = SOURCE_URL_PATTERN.search(content[:1000])
+    return match.group(1) if match else None
 
 
 def load_markdown_files(directory: Path) -> list[dict]:
@@ -8,6 +19,7 @@ def load_markdown_files(directory: Path) -> list[dict]:
         content = filepath.read_text(encoding="utf-8")
         documents.append({
             "source": filepath.name,
+            "url": extract_source_url(content),
             "content": content
         })
     return documents

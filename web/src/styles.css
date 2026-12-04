@@ -343,3 +343,56 @@ button:disabled { cursor: default; }
   overflow-wrap: anywhere;
 }
 .original-documents small { display: block; color: var(--muted); }
+
+.answer-sources {
+  display: grid;
+  gap: .55rem;
+  margin-top: 1rem;
+  padding-top: .85rem;
+  border-top: 1px solid var(--line);
+}
+.answer-sources h3 {
+  margin: 0;
+  color: var(--muted);
+  font-size: .75rem;
+  font-weight: 650;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.source-links {
+  display: grid;
+  gap: .35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: source;
+}
+.source-links li {
+  display: grid;
+  grid-template-columns: 1.4rem minmax(0, 1fr);
+  column-gap: .5rem;
+  font-size: .875rem;
+  line-height: 1.4;
+  counter-increment: source;
+}
+.source-links li::before {
+  content: counter(source);
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  background: var(--violet-wash);
+  color: var(--accent);
+  font-size: .75rem;
+  font-weight: 650;
+}
+.source-links small, .original-documents small { color: var(--muted); font-size: .75rem; }
+.source-links a, .original-documents a {
+  color: var(--accent);
+  font-weight: 550;
+  text-decoration: none;
+}
+.source-links a:hover, .original-documents a:hover { text-decoration: underline; }
+.external { margin-left: .25rem; font-size: .8em; }

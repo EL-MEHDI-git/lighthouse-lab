@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from core.ingestion.loader import load_markdown_files
 from core.ingestion.chunking import chunk_documents
 from core.embeddings.embedder import embed_batch
-from core.db.connection import get_connection, insert_chunks_batch, get_ingested_sources
+from core.db.connection import get_connection, insert_chunks_batch, get_ingested_sources, upsert_sources
 from core.config import (
     CHUNK_SIZE,
     CHUNK_OVERLAP,
@@ -99,6 +99,7 @@ def main():
     console.print("\n[bold]💾 Étape 5/5: Insertion dans la base de données[/bold]")
     try:
         inserted_ids = insert_chunks_batch(conn, chunks, embeddings)
+        upsert_sources(conn, new_documents)  # URL d'origine, même transaction
         conn.commit()
         console.print(f"   ✅ {len(inserted_ids)} chunks insérés dans la base de données")
     except Exception as e:

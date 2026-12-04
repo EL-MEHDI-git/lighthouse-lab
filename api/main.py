@@ -26,6 +26,7 @@ class AskRequest(BaseModel):
 class Passage(BaseModel):
     id: int
     source: str | None
+    url: str | None = None
     content: str
 
 

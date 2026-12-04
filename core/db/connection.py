@@ -131,6 +131,34 @@ def search_lexical(
         return cur.fetchall()
 
 
+def upsert_sources(conn, documents: list[dict]) -> None:
+    """Enregistre ou met à jour l'URL d'origine de chaque document."""
+    values = [(doc["source"], doc["domain"], doc.get("url")) for doc in documents]
+    if not values:
+        return
+    with conn.cursor() as cur:
+        execute_values(
+            cur,
+            """INSERT INTO sources (source, domain, url) VALUES %s
+               ON CONFLICT (source) DO UPDATE
+               SET domain = EXCLUDED.domain, url = EXCLUDED.url""",
+            values,
+        )
+
+
+def attach_source_urls(conn, chunks: list[dict]) -> list[dict]:
+    """Ajoute à chaque chunk l'URL de son document d'origine (None si inconnue)."""
+    names = list({chunk["source"] for chunk in chunks if chunk.get("source")})
+    urls = {}
+    if names:
+        with conn.cursor() as cur:
+            cur.execute("SELECT source, url FROM sources WHERE source = ANY(%s)", (names,))
+            urls = dict(cur.fetchall())
+    for chunk in chunks:
+        chunk["url"] = urls.get(chunk.get("source"))
+    return chunks
+
+
 def get_chunks_with_embeddings(conn, ids: list[int]) -> list[dict]:
     """Récupère des chunks (avec leur embedding) par identifiant."""
     if not ids:

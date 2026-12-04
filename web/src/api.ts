@@ -1,6 +1,7 @@
 export type Passage = {
   id: number;
   source: string | null;
+  url?: string | null;
   content: string;
 };
 

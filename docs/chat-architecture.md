@@ -36,11 +36,26 @@ La CLI et l’endpoint historique `POST /api/ask` gardent
 | `conversations` | UUID, propriétaire, titre, dates de création et de modification, version | Lister les chats du propriétaire par activité récente et contrôler les écritures concurrentes |
 | `conversation_messages` | Conversation, position, rôle, texte, date, identifiant de requête, sources pour le rôle assistant | Rejouer les échanges dans l’ordre et reconnaître une soumission déjà enregistrée |
 
-Chaque réponse conserve une copie des passages affichés, avec le nom du fichier
-et le texte de l’extrait. Un nouveau découpage ou une réingestion du corpus
-pourra modifier les identifiants des chunks en base sans affecter l’affichage
-d’une ancienne conversation. Les URL et références PDF pourront enrichir ces
-métadonnées lorsqu’elles seront disponibles.
+Chaque réponse conserve une copie des passages affichés, avec le nom du fichier,
+l’URL de l’article d’origine et le texte de l’extrait. Un nouveau découpage ou une
+réingestion du corpus pourra modifier les identifiants des chunks en base sans
+affecter l’affichage d’une ancienne conversation.
+
+### Liens vers les sources
+
+| Étape | Où | Ce qui se passe |
+|---|---|---|
+| Collecte | `scripts/scrape_anthropic.py` | écrit `Source: <url>` en tête de chaque fichier Markdown |
+| Ingestion | `core/ingestion/loader.py`, `scripts/ingest.py` | lit cette ligne et enregistre `source → url` dans la table `sources` |
+| Recherche | `core/retrieval/search.py` | ajoute l’`url` du document à chaque passage retourné |
+| Sauvegarde | `core/db/conversations.py` | la copie des passages enregistrée avec la réponse contient l’`url` |
+| Affichage | `web/src/Sources.tsx` | liste numérotée de liens sous la réponse, extraits dépliables |
+
+La table `sources` contient une ligne par document, et non par chunk : l’URL n’est
+pas recopiée sur les quelque 14 chunks d’un article. `scripts/migrate.py` la remplit
+pour un corpus déjà ingéré et ajoute les liens aux réponses sauvegardées avant
+cette étape. Un document sans URL connue reste affiché avec son nom, sans lien.
+Une référence PDF pourra s’ajouter à cette table quand le corpus en contiendra.
 
 La [migration](../core/db/migrations/001_conversations.sql) ajoute les tables à la
 base existante. La position est unique dans un chat et la liste utilise un
