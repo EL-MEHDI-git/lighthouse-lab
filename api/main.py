@@ -10,7 +10,9 @@ from psycopg2 import Error as DatabaseError
 from pydantic import BaseModel, Field
 
 from core.db import conversations
+from core.generation.titles import generate_title
 from core.rag.pipeline import RAGPipeline
+from core.understanding import Intent
 
 logger = logging.getLogger(__name__)
 app = FastAPI(title="Lighthouse Lab")
@@ -79,6 +81,10 @@ class ConversationDetail(ConversationSummary):
     turns: list[TurnResponse]
 
 
+class SentTurn(TurnResponse):
+    title: str  # titre de la conversation après cet échange, pour la barre latérale
+
+
 @app.exception_handler(conversations.ConversationNotFound)
 async def conversation_not_found(request: Request, exc: Exception):
     return JSONResponse(status_code=404, content={"detail": "Conversation not found."})
@@ -110,7 +116,7 @@ def get_conversation(conversation_id: UUID):
     return conversations.get_conversation(LOCAL_OWNER, str(conversation_id))
 
 
-@app.post("/api/conversations/{conversation_id}/messages", response_model=TurnResponse)
+@app.post("/api/conversations/{conversation_id}/messages", response_model=SentTurn)
 def send_message(conversation_id: UUID, request: TurnRequest):
     question = request.question.strip()
     if not question:
@@ -118,7 +124,7 @@ def send_message(conversation_id: UUID, request: TurnRequest):
 
     chat_id = str(conversation_id)
     request_id = str(request.request_id)
-    version, history, previous = conversations.prepare_turn(LOCAL_OWNER, chat_id, request_id, question)
+    chat, history, previous = conversations.prepare_turn(LOCAL_OWNER, chat_id, request_id, question)
     if previous is not None:
         return previous
 
@@ -128,7 +134,12 @@ def send_message(conversation_id: UUID, request: TurnRequest):
         logger.exception("RAG query failed")
         raise HTTPException(status_code=503, detail="Lighthouse could not generate a response.") from None
 
+    # Titre : une seule fois, au premier échange documentaire (pas sur « Bonjour »).
+    title = None
+    if not chat["title_generated"] and result.get("intent") == Intent.QUESTION:
+        title = generate_title(question, result["answer"])
+
     sources = [Passage(**source).model_dump() for source in result["sources"]]
     return conversations.save_turn(
-        LOCAL_OWNER, chat_id, request_id, version, question, result["answer"], sources
+        LOCAL_OWNER, chat_id, request_id, chat["version"], question, result["answer"], sources, title
     )

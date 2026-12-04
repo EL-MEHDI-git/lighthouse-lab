@@ -21,10 +21,14 @@ flowchart LR
    message. Une salutation, un remerciement ou « qui es-tu ? » reçoit une réponse
    directe, sans recherche ni sources. Une question part en recherche
    documentaire, qui utilise la question seule.
-4. Après génération, l’API sauvegarde la question, la réponse et les passages
-   retrouvés. Certains passages peuvent être écartés du prompt par la limite de
+4. À la première vraie question du chat, `qwen2.5:7b` résume la question et la
+   réponse en un [titre de 3 à 6 mots](../core/generation/titles.py), dans la
+   langue de la question. Tant que le chat ne contient que des salutations, le
+   premier message sert de titre provisoire.
+5. Après génération, l’API sauvegarde la question, la réponse, les passages
+   retrouvés et, le cas échéant, le titre. Certains passages peuvent être écartés du prompt par la limite de
    taille du contexte documentaire. React affiche les extraits sous la réponse.
-5. Sélectionner un chat dans la barre latérale recharge ses échanges et ses
+6. Sélectionner un chat dans la barre latérale recharge ses échanges et ses
    extraits depuis PostgreSQL, y compris après un redémarrage.
 
 La CLI et l’endpoint historique `POST /api/ask` gardent
@@ -36,7 +40,7 @@ La CLI et l’endpoint historique `POST /api/ask` gardent
 
 | Élément | Champs principaux | Rôle |
 |---|---|---|
-| `conversations` | UUID, propriétaire, titre, dates de création et de modification, version | Lister les chats du propriétaire par activité récente et contrôler les écritures concurrentes |
+| `conversations` | UUID, propriétaire, titre, titre généré ou non, dates de création et de modification, version | Lister les chats du propriétaire par activité récente et contrôler les écritures concurrentes |
 | `conversation_messages` | Conversation, position, rôle, texte, date, identifiant de requête, sources pour le rôle assistant | Rejouer les échanges dans l’ordre et reconnaître une soumission déjà enregistrée |
 
 Chaque réponse conserve une copie des passages affichés, avec le nom du fichier,
@@ -60,7 +64,22 @@ pour un corpus déjà ingéré et ajoute les liens aux réponses sauvegardées a
 cette étape. Un document sans URL connue reste affiché avec son nom, sans lien.
 Une référence PDF pourra s’ajouter à cette table quand le corpus en contiendra.
 
-La [migration](../core/db/migrations/001_conversations.sql) ajoute les tables à la
+### Titres des conversations
+
+| Situation | Titre affiché |
+|---|---|
+| Chat créé, aucun message | `New chat` |
+| Premier message de conversation (« Bonjour ») | le message lui-même, provisoire |
+| Première vraie question | titre généré à partir de la question et de la réponse |
+| Messages suivants | inchangé |
+| Génération en échec | le premier message reste le titre |
+
+La colonne `title_generated` garantit qu’un titre n’est généré qu’une fois, même si
+deux requêtes arrivent en même temps : la mise à jour ne remplace le titre que si la
+colonne vaut encore `false`. La génération ajoute environ 0,7 s, à la première
+question seulement. `scripts/eval_titles.py` l’évalue sur dix premiers échanges.
+
+Les [migrations](../core/db/migrations/) ajoutent les tables et colonnes à la
 base existante. La position est unique dans un chat et la liste utilise un
 index par propriétaire et date de modification.
 
@@ -71,7 +90,7 @@ index par propriétaire et date de modification.
 | `GET /api/conversations` | Charger les chats du propriétaire courant pour la barre latérale |
 | `POST /api/conversations` | Créer un chat à partir de son UUID client et retourner sa fiche |
 | `GET /api/conversations/{id}` | Charger le chat, ses messages ordonnés et leurs sources |
-| `POST /api/conversations/{id}/messages` | Poser une question, enregistrer l’échange et retourner l’échange enregistré |
+| `POST /api/conversations/{id}/messages` | Poser une question, enregistrer l’échange et retourner l’échange enregistré avec le titre du chat |
 
 L’API rattache les chats au profil local défini par `LIGHTHOUSE_LOCAL_OWNER`,
 avec `local` par défaut. Toute personne qui accède à cette instance partage ce

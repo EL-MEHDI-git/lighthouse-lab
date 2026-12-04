@@ -1,0 +1,62 @@
+{
+  "timestamp": "2026-12-04_234130",
+  "model": "qwen2.5:7b",
+  "dataset": "first_questions.yaml",
+  "questions": 10,
+  "failures": 0,
+  "length_ok": "10/10",
+  "latency_median_s": 0.706,
+  "latency_max_s": 1.101,
+  "titles": [
+    {
+      "question": "hi, what is ASL-3?",
+      "lang": "en",
+      "title": "ASL-3 safety level"
+    },
+    {
+      "question": "Bonjour, explique-moi le contextual retrieval",
+      "lang": "fr",
+      "title": "Contextual retrieval expliqué"
+    },
+    {
+      "question": "How does Anthropic distinguish workflows from agents?",
+      "lang": "en",
+      "title": "Workflows versus agents"
+    },
+    {
+      "question": "Qu'est-ce que le Model Context Protocol ?",
+      "lang": "fr",
+      "title": "MCP expliqué"
+    },
+    {
+      "question": "What is Constitutional AI?",
+      "lang": "en",
+      "title": "Constitutional AI explained"
+    },
+    {
+      "question": "compare Claude Opus and Claude Haiku",
+      "lang": "en",
+      "title": "Claude Opus vs Claude Haiku"
+    },
+    {
+      "question": "salut, comment Anthropic étudie l'interprétabilité des modèles ?",
+      "lang": "fr",
+      "title": "Interprétabilité des modèles d'IA"
+    },
+    {
+      "question": "prompt caching pricing",
+      "lang": "en",
+      "title": "Prompt caching pricing"
+    },
+    {
+      "question": "Pourquoi Anthropic a créé la Responsible Scaling Policy ?",
+      "lang": "fr",
+      "title": "Responsible Scaling Policy"
+    },
+    {
+      "question": "tell me something interesting about AI safety",
+      "lang": "en",
+      "title": "AI safety challenges"
+    }
+  ]
+}

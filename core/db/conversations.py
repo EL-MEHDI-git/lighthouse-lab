@@ -35,7 +35,8 @@ def create_conversation(owner_id, conversation_id):
 
 
 def _conversation(cursor, owner_id, conversation_id, *, lock=False):
-    query = "SELECT id, title, version FROM conversations WHERE owner_id = %s AND id = %s"
+    query = """SELECT id, title, title_generated, version FROM conversations
+               WHERE owner_id = %s AND id = %s"""
     cursor.execute(query + (" FOR UPDATE" if lock else ""), (owner_id, conversation_id))
     row = cursor.fetchone()
     if row is None:
@@ -86,7 +87,7 @@ def prepare_turn(owner_id, conversation_id, request_id, question):
         chat = _conversation(cursor, owner_id, conversation_id)
         previous = _previous_turn(cursor, conversation_id, request_id, question)
         if previous is not None:
-            return chat["version"], "", previous
+            return chat, "", {**previous, "title": chat["title"]}
 
         cursor.execute(
             """SELECT role, content FROM conversation_messages
@@ -97,15 +98,20 @@ def prepare_turn(owner_id, conversation_id, request_id, question):
         history = "\n".join(
             f"{row['role'].capitalize()}: {row['content']}" for row in reversed(cursor.fetchall())
         )
-        return chat["version"], history, None
+        return chat, history, None
 
 
-def save_turn(owner_id, conversation_id, request_id, version, question, answer, sources):
+def save_turn(owner_id, conversation_id, request_id, version, question, answer, sources, title=None):
+    """Save one exchange. `title` is the generated title, or None to keep the current one.
+
+    The first message stays as a provisional title until a generated title replaces it,
+    once: `title_generated` stops any later or concurrent request from renaming the chat.
+    """
     with closing(get_connection()) as conn, conn, conn.cursor(cursor_factory=RealDictCursor) as cursor:
         chat = _conversation(cursor, owner_id, conversation_id, lock=True)
         previous = _previous_turn(cursor, conversation_id, request_id, question)
         if previous is not None:
-            return previous
+            return {**previous, "title": chat["title"]}
         if chat["version"] != version:
             raise ConversationConflict()
 
@@ -120,8 +126,15 @@ def save_turn(owner_id, conversation_id, request_id, version, question, answer, 
         )
         cursor.execute(
             """UPDATE conversations SET version = version + 1, updated_at = now(),
-                   title = CASE WHEN version = 0 THEN left(%s, 120) ELSE title END
-               WHERE id = %s""",
-            (question, conversation_id),
+                   title = CASE WHEN %(title)s::text IS NOT NULL AND NOT title_generated THEN %(title)s
+                                WHEN version = 0 THEN left(%(question)s, 120)
+                                ELSE title END,
+                   title_generated = title_generated OR %(title)s::text IS NOT NULL
+               WHERE id = %(id)s
+               RETURNING title""",
+            {"title": title, "question": question, "id": conversation_id},
         )
-        return {"id": request_id, "question": question, "answer": answer, "sources": sources}
+        return {
+            "id": request_id, "question": question, "answer": answer, "sources": sources,
+            "title": cursor.fetchone()["title"],
+        }

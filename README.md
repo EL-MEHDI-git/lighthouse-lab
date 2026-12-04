@@ -183,7 +183,8 @@ lighthouse-lab/
 │   ├── query.py            # CLI interactive
 │   ├── eval_golden.py      # Golden set → Recall@k / MRR
 │   ├── eval_retrieval.py   # A/B visuel avec et sans reranker
-│   └── eval_understanding.py # Classification des messages (conversation / question)
+│   ├── eval_understanding.py # Classification des messages (conversation / question)
+│   └── eval_titles.py      # Titres de conversation sur dix premiers échanges
 ├── docker-compose.yml      # PostgreSQL + pgAdmin
 ├── requirements.txt        # Python dependencies
 ├── .env.example            # Environment template (copier en .env)
@@ -322,6 +323,18 @@ elle doit rester à 0. L'inverse ne coûte qu'une recherche inutile.
 → `qwen2.5:7b` par défaut. Une règle de prompt supplémentaire n'a pas aidé `llama3.2` (les erreurs
 changent de place, pas de nombre) : c'est une limite du modèle, pas de la formulation. En cas
 d'erreur ou de sortie invalide, le message est traité comme une question (repli sûr).
+
+### Évaluer les titres de conversation
+
+```bash
+python scripts/eval_titles.py
+```
+
+Dix premières questions (`eval/titles/first_questions.yaml`, en anglais et en français) :
+le pipeline produit la vraie réponse, puis `qwen2.5:7b` en tire un titre de 3 à 6 mots.
+Le script vérifie la longueur et les échecs ; la pertinence et la langue se lisent dans le tableau.
+Dernière mesure : 10/10 titres de bonne longueur, 0 échec, 0,7 s de médiane
+(« ASL-3 safety level », « Contextual retrieval expliqué », « Responsible Scaling Policy »).
 
 ## Data pipeline (ingestion)
 
@@ -708,6 +721,7 @@ impression subjective. On ne peut pas améliorer ce qu'on ne mesure pas.
 - [x] **8. Conversations persistantes en local** — stockage PostgreSQL et réouverture des chats
 - [x] **8b. Liens vers les sources** — chaque réponse cite les articles anthropic.com utilisés
 - [x] **8c. Compréhension, passe 1** — salutations et remerciements répondus sans recherche
+- [x] **8d. Titres de conversation** — résumé court du premier échange, généré une fois
 - [ ] **9. Authentification multi-utilisateur** — accès aux conversations par compte
 
 > **Ordre choisi :** données propres → diversité → hybrid → rerank → **mesure** → contexte.
