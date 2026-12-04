@@ -98,7 +98,7 @@ function Workspace() {
       const turn = await sendMessage(chatId, prompt, requestId);
       setTurns((previous) => previous.some(({ id }) => id === turn.id) ? previous : [...previous, turn]);
       setChats((previous) => [
-        { id: chatId, title: turns[0]?.question.slice(0, 120) ?? prompt.slice(0, 120) },
+        { id: chatId, title: turn.title },
         ...previous.filter((chat) => chat.id !== chatId),
       ]);
       setSourceTurnId(turn.id);

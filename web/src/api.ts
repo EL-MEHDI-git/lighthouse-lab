@@ -14,6 +14,8 @@ export type Turn = {
 
 export type ChatSummary = { id: string; title: string };
 export type Chat = ChatSummary & { turns: Turn[] };
+// A sent message also returns the chat title, which the first real question replaces.
+export type SentTurn = Turn & { title: string };
 
 export class ApiError extends Error {
   constructor(message: string, readonly status: number) {
@@ -51,5 +53,5 @@ export function loadChat(id: string) {
 }
 
 export function sendMessage(id: string, question: string, requestId: string) {
-  return request<Turn>(`/${id}/messages`, { question, request_id: requestId });
+  return request<SentTurn>(`/${id}/messages`, { question, request_id: requestId });
 }

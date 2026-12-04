@@ -1,0 +1,15 @@
+# First real questions of a conversation, to judge the generated titles.
+# There is no "right" title: the script checks length and language, the rest is read by eye.
+# `lang` is the language the title must be written in.
+
+questions:
+  - {text: "hi, what is ASL-3?", lang: en}
+  - {text: "Bonjour, explique-moi le contextual retrieval", lang: fr}
+  - {text: "How does Anthropic distinguish workflows from agents?", lang: en}
+  - {text: "Qu'est-ce que le Model Context Protocol ?", lang: fr}
+  - {text: "What is Constitutional AI?", lang: en}
+  - {text: "compare Claude Opus and Claude Haiku", lang: en}
+  - {text: "salut, comment Anthropic étudie l'interprétabilité des modèles ?", lang: fr}
+  - {text: "prompt caching pricing", lang: en}
+  - {text: "Pourquoi Anthropic a créé la Responsible Scaling Policy ?", lang: fr}
+  - {text: "tell me something interesting about AI safety", lang: en}

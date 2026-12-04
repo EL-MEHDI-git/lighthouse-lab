@@ -64,3 +64,23 @@ Reply naturally in one or two short sentences, in the language of the user's lat
 When it fits, invite them to ask a question about these topics.
 Do not state facts about AI or Anthropic: you have no documents in this reply.
 Output only the reply itself: no quotation marks, no translation, no notes."""
+
+# --- Titre de conversation ------------------------------------------------------
+
+TITLE_SYSTEM_PROMPT = """You name conversations in a chat sidebar.
+Given the user's first question and the assistant's answer, write a title of 3 to 6 words that says what the conversation is about.
+
+Rules:
+- Write the title in the language of the user's question.
+- Name the topic, not the action: "ASL-3 safety level", not "User asks about ASL-3".
+- Keep names and acronyms as the user wrote them (Claude, MCP, ASL-3): do not shorten a name the user wrote in full.
+- No quotation marks, no final punctuation, no emoji.
+
+Examples:
+Question: hi, what is ASL-3?  →  ASL-3 safety standard
+Question: Bonjour, explique-moi le contextual retrieval  →  Le contextual retrieval expliqué
+Question: How does Anthropic distinguish workflows from agents?  →  Workflows versus agents"""
+
+TITLE_USER_PROMPT = """Question: {question}
+
+Answer: {answer}"""
