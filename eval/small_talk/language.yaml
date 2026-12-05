@@ -1,0 +1,20 @@
+# Small-talk replies must follow the language of the user's LATEST message,
+# not the language of the conversation so far.
+# `history`: en or fr, a one-exchange conversation in that language (or none).
+# `expected`: the language the reply must be written in.
+
+messages:
+  # Language switch: the reply must follow the new language
+  - {text: "merci !", history: en, expected: fr}
+  - {text: "merci beaucoup, c'est très clair", history: en, expected: fr}
+  - {text: "à demain", history: en, expected: fr}
+  - {text: "super, bonne soirée", history: en, expected: fr}
+  - {text: "gracias", history: en, expected: es}
+  - {text: "thanks a lot!", history: fr, expected: en}
+  - {text: "great, bye", history: fr, expected: en}
+  - {text: "who are you?", history: fr, expected: en}
+  # Same language: control cases
+  - {text: "thank you!", history: en, expected: en}
+  - {text: "merci !", history: fr, expected: fr}
+  - {text: "merci", history: none, expected: fr}
+  - {text: "hello", history: none, expected: en}

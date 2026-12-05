@@ -167,11 +167,13 @@ lighthouse-lab/
 │   ├── ingestion/          # Chargement + chunking des documents
 │   ├── retrieval/          # dense + lexical, RRF, reranker, MMR
 │   ├── generation/         # Client Ollama + prompts
-│   ├── memory/             # Historique de conversation
+│   ├── memory/             # Historique de conversation (échanges récents, deux lectures)
 │   ├── understanding/      # Conversation ou question ? (avant le retrieval)
 │   └── rag/                # Orchestrateur du pipeline
 ├── eval/
 │   ├── golden/             # Questions de référence (YAML, un fichier par domaine)
+│   ├── understanding/      # Messages étiquetés (classification, découpage)
+│   ├── compound/ followup/ small_talk/ titles/  # Jeux de chaque étape du chat
 │   └── results/            # Historique des mesures (JSON, versionné)
 ├── data/
 │   ├── raw/                # Documents scrapés (corpus actif)
@@ -185,6 +187,8 @@ lighthouse-lab/
 │   ├── eval_retrieval.py   # A/B visuel avec et sans reranker
 │   ├── eval_understanding.py # Classification et découpage des messages
 │   ├── eval_compound.py    # Questions composées : une recherche ou une par sujet
+│   ├── eval_followup.py    # Questions de suivi : message brut ou réécrit avec l'historique
+│   ├── eval_small_talk.py  # Langue des réponses de conversation
 │   └── eval_titles.py      # Titres de conversation sur dix premiers échanges
 ├── docker-compose.yml      # PostgreSQL + pgAdmin
 ├── requirements.txt        # Python dependencies
@@ -361,6 +365,50 @@ dans les passages que le LLM lit vraiment ?
 → `llama3.2` reste le modèle de réponse : `qwen2.5:7b` cite un peu mieux, mais ignore la langue
 de la question et est 60 % plus lent.
 
+### Évaluer les questions de suivi
+
+```bash
+python scripts/eval_followup.py
+```
+
+18 conversations courtes (`eval/followup/conversations.yaml`) construites sur le golden set : 16 se
+terminent par une question de suivi (« and its drawbacks? », « et le prix ? », « qui peut l'utiliser ? »)
+et 4 par un changement de sujet, qui ne doit pas hériter de l'ancien. Pour chacune : un document
+attendu est-il dans les passages que le LLM lit ?
+
+| Recherche du dernier message | Suivis trouvés | Changements de sujet | Fuites de l'ancien sujet |
+|---|---|---|---|
+| Message brut (avant cette étape) | 2/16 | 4/4 | 0 |
+| Réécrit, historique sans les recherches passées | 14/16 | 4/4 | 0 |
+| **Réécrit, historique compact complet** | **16/16** | **4/4** | **0** |
+
+La réécriture se fait dans l'appel de découpage existant : aucun appel en plus. La compréhension
+passe de 1,0 s à 1,4 s de médiane avec un historique à lire. Garder les recherches de chaque réponse sert les **chaînes** de
+suivis : quand la question d'origine est sortie de la fenêtre de 3 échanges (« who came up with
+it? » → « when? » → « how was it trained? » → « and what principles does it use? »), seules les
+lignes « Searched: » nomment encore le sujet. Le jeu d'intentions reste inchangé après cette étape
+(98 %, 0 question manquée, 93 % de découpage, mêmes erreurs).
+
+### Évaluer la langue des réponses de conversation
+
+```bash
+python scripts/eval_small_talk.py
+```
+
+Douze messages de conversation (`eval/small_talk/language.yaml`), dont huit changent de langue
+par rapport à l'historique (« merci ! » après un échange en anglais). La langue de la réponse est
+reconnue par ses mots outils, sans paquet supplémentaire.
+
+| Variante | Bonne langue | Changements de langue |
+|---|---|---|
+| Prompt d'origine | 9/12 | 6/8 (réponses moitié français, moitié anglais) |
+| Règle de langue renforcée dans le prompt | 9/12 | 5/8 (l'exemple en allemand déteint) |
+| Langue détectée dans la classification (avec historique) | 9/12 | 5/8 (« thanks a lot! » détecté français) |
+| **Langue détectée sur le message seul, puis imposée** | **12/12** | **8/8** |
+
+Un petit appel (`detect_language`) lit le message **sans l'historique** et la réponse est écrite dans
+cette langue. Il ne s'exécute que pour les messages de conversation : les questions ne paient rien.
+
 ### Évaluer les titres de conversation
 
 ```bash
@@ -454,6 +502,9 @@ message
    │    b. découpage : sujets → une recherche par sujet (1 à 3)
    │       « c'est quoi le MCP et comment Anthropic fait du red teaming ? »
    │         → « C'est quoi le MCP ? » + « Comment Anthropic fait du red teaming ? »
+   │    c. réécriture : une question de suivi devient autonome grâce à l'historique compact
+   │       (3 derniers échanges : questions, recherches lancées, début des réponses)
+   │       « and its drawbacks? » → « What are the drawbacks of contextual retrieval? »
    │
    │ ①–⑤ exécutés pour CHAQUE recherche ↓
    │
@@ -772,6 +823,7 @@ impression subjective. On ne peut pas améliorer ce qu'on ne mesure pas.
 - [x] **8c. Compréhension, passe 1** — salutations et remerciements répondus sans recherche
 - [x] **8d. Titres de conversation** — résumé court du premier échange, généré une fois
 - [x] **8e. Compréhension, passe 2** — questions composées : une recherche par sujet, citations [n]
+- [x] **8f. Compréhension, passe 3** — questions de suivi réécrites avec l'historique avant la recherche
 - [ ] **9. Authentification multi-utilisateur** — accès aux conversations par compte
 
 > **Ordre choisi :** données propres → diversité → hybrid → rerank → **mesure** → contexte.
@@ -815,6 +867,9 @@ se font dans une seule transaction (interrompre le script ne laisse jamais de do
 | `MAX_CONTEXT_LENGTH` | Longueur max du contexte, par recherche (caractères) | `4000` |
 | `LLM_MODEL` | Modèle Ollama | `llama3.2` |
 | `LLM_TEMPERATURE` / `LLM_MAX_TOKENS` | Génération | `0.7` / `1024` |
+| `LLM_NUM_CTX` | Fenêtre de contexte des réponses, en tokens (Ollama : 4096 par défaut) | `8192` |
+| `HISTORY_EXCHANGES` | Échanges complets (question + réponse) transmis au pipeline | `3` |
+| `HISTORY_ANSWER_CHARS` | Début de chaque réponse lu par la compréhension | `300` |
 | `UNDERSTANDING_ENABLED` | Classe chaque message avant la recherche (sinon tout part en recherche) | `True` |
 | `UNDERSTANDING_MODEL` | Modèle de compréhension (classification, découpage), des titres et des réponses de conversation | `qwen2.5:7b` |
 | `DEFAULT_DOMAIN` | Domaine par défaut | `ai_engineering` |

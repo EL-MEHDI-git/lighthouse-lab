@@ -1,0 +1,222 @@
+# Follow-up questions: the last message only makes sense with the conversation.
+# Each case is a short conversation (built on the golden set) and a last message.
+#
+#   followup  the message refers to the earlier subject ("it", "why?", "et le prix ?")
+#   switch    the message names a new subject: it must NOT inherit the old one
+#
+# `history` holds the earlier exchanges as the pipeline stores them: the question,
+# the start of the answer and the searches that answer ran.
+# `expected_sources` must reach the LLM context (at least one of them).
+# `leak` (switch only): words of the old subject that must not appear in the searches.
+#
+# None of these conversations appears as an example in the prompts.
+
+conversations:
+  # --- Follow-ups ---------------------------------------------------------------
+  - id: f01
+    category: followup
+    history:
+      - question: "What is contextual retrieval?"
+        answer: "Contextual retrieval prepends chunk-specific explanatory context to each chunk before embedding and BM25 indexing [1]."
+        searches: ["What is contextual retrieval?"]
+    text: "and its drawbacks?"
+    expected_sources: [research_contextual-retrieval.md]
+
+  - id: f02
+    category: followup
+    history:
+      - question: "What is the ASL-3 Standard?"
+        answer: "ASL-3 is a set of deployment and security protections from Anthropic's Responsible Scaling Policy [1]."
+        searches: ["What is the ASL-3 Standard?"]
+    text: "when did they activate it?"
+    expected_sources: [news_activating-asl3-protections.md]
+
+  - id: f03
+    category: followup
+    history:
+      - question: "c'est quoi le Model Context Protocol ?"
+        answer: "Le Model Context Protocol (MCP) est un standard ouvert pour connecter les assistants IA aux systèmes où se trouvent les données [1]."
+        searches: ["C'est quoi le Model Context Protocol ?"]
+    text: "qui peut l'utiliser ?"
+    expected_sources: [news_model-context-protocol.md]
+
+  - id: f04
+    category: followup
+    history:
+      - question: "What is Petri?"
+        answer: "Petri is an open-source tool that helps researchers run automated alignment audits on models [1]."
+        searches: ["What is Petri?"]
+    text: "pourquoi l'avoir rendu open source ?"
+    expected_sources: [research_donating-open-source-petri.md]
+
+  - id: f05
+    category: followup
+    history:
+      - question: "How much did Anthropic raise in its Series G?"
+        answer: "Anthropic raised $30 billion in its Series G funding round [1]."
+        searches: ["How much did Anthropic raise in its Series G?"]
+    text: "and the valuation?"
+    expected_sources: [news_anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation.md]
+
+  - id: f06
+    category: followup
+    history:
+      - question: "Qu'est-ce que Claude 3.7 Sonnet ?"
+        answer: "Claude 3.7 Sonnet est un modèle de raisonnement hybride d'Anthropic, capable de réponses rapides ou d'une réflexion prolongée [1]."
+        searches: ["Qu'est-ce que Claude 3.7 Sonnet ?"]
+    text: "et le prix ?"
+    expected_sources: [news_claude-3-7-sonnet.md]
+
+  - id: f07
+    category: followup
+    history:
+      - question: "What is alignment faking?"
+        answer: "Alignment faking is when a model appears to comply with its training objective while preserving different preferences [1]."
+        searches: ["What is alignment faking?"]
+    text: "which model did they observe it in?"
+    expected_sources: [research_alignment-faking.md]
+
+  - id: f08
+    category: followup
+    history:
+      - question: "What are constitutional classifiers?"
+        answer: "Constitutional classifiers are safeguards trained on synthetic data generated from a constitution, to block jailbreaks [1]."
+        searches: ["What are constitutional classifiers?"]
+    text: "do they actually work?"
+    expected_sources: [research_constitutional-classifiers.md]
+
+  - id: f09
+    category: followup
+    history:
+      - question: "How does sandboxing work in Claude Code?"
+        answer: "Claude Code's sandbox isolates the filesystem and the network so the agent can run commands with fewer permission prompts [1]."
+        searches: ["How does sandboxing work in Claude Code?"]
+    text: "can you give more details?"
+    expected_sources: [research_claude-code-sandboxing.md]
+
+  - id: f10
+    category: followup
+    history:
+      - question: "What can Claude's computer use capability do?"
+        answer: "Computer use lets Claude look at a screen, move the cursor, click and type, like a person using a computer [1]."
+        searches: ["What can Claude's computer use capability do?"]
+    text: "what are its limitations?"
+    expected_sources: [news_3-5-models-and-computer-use.md]
+
+  - id: f11
+    category: followup
+    history:
+      - question: "How does Anthropic use Amazon Trainium chips?"
+        answer: "Anthropic trains and deploys Claude models on AWS Trainium chips as part of its partnership with Amazon [1]."
+        searches: ["How does Anthropic use Amazon Trainium chips?"]
+    text: "how many chips are involved?"
+    expected_sources: [news_anthropic-amazon-trainium.md]
+
+  - id: f12
+    category: followup
+    history:
+      - question: "Qu'est-ce que l'Anthropic Economic Index ?"
+        answer: "L'Anthropic Economic Index mesure comment l'IA est utilisée dans les tâches économiques réelles, à partir de conversations anonymisées [1]."
+        searches: ["Qu'est-ce que l'Anthropic Economic Index ?"]
+    text: "et qu'est-ce qu'il a montré ?"
+    expected_sources: [research_the-anthropic-economic-index.md, research_economic-index-primitives.md, research_economic-index-geography.md]
+
+  - id: f13
+    category: followup
+    history:
+      - question: "What is the Model Hardware Standard?"
+        answer: "The Model Hardware Standard is a research preview describing how AI hardware could be evaluated [1]."
+        searches: ["What is the Model Hardware Standard?"]
+      - question: "thanks!"
+        answer: "You're welcome! Ask me anything else about Anthropic's work."
+        searches: []
+    text: "who worked on it with Anthropic?"
+    expected_sources: [news_model-hardware-standard-research-preview.md]
+
+  - id: f14
+    category: followup
+    history:
+      - question: "How does Claude watermark generated text?"
+        answer: "Claude can embed a statistical watermark in generated text that a detector can later recognize [1]."
+        searches: ["How does Claude watermark generated text?"]
+    text: "is it robust to paraphrasing?"
+    expected_sources: [news_claude-text-watermark.md]
+
+  # --- Chains: the subject was named 4 exchanges ago, outside the 3-exchange window.
+  # Only the "Searched:" lines of later exchanges still name it.
+  - id: f15
+    category: followup
+    history:
+      - question: "What is constitutional AI?"
+        answer: "Constitutional AI trains a model to follow a written set of principles, using AI feedback instead of human labels [1]."
+        searches: ["What is constitutional AI?"]
+      - question: "who came up with it?"
+        answer: "It was developed by researchers at Anthropic [1]."
+        searches: ["Who came up with constitutional AI?"]
+      - question: "when?"
+        answer: "The method was published in December 2022 [1]."
+        searches: ["When was constitutional AI published?"]
+      - question: "ok, how was it trained?"
+        answer: "Training has a supervised phase where the model critiques and revises its own outputs, then a reinforcement learning phase [1]."
+        searches: ["How was constitutional AI trained?"]
+    text: "and what principles does it use?"
+    expected_sources: [news_claudes-constitution.md, research_constitutional-ai-harmlessness-from-ai-feedback.md, research_collective-constitutional-ai-aligning-a-language-model-with-public-input.md]
+
+  - id: f16
+    category: followup
+    history:
+      - question: "c'est quoi Petri ?"
+        answer: "Petri est un outil open source qui aide les chercheurs à lancer des audits d'alignement automatisés [1]."
+        searches: ["C'est quoi Petri ?"]
+      - question: "qui l'a créé ?"
+        answer: "Il a été développé par Anthropic [1]."
+        searches: ["Qui a créé Petri ?"]
+      - question: "il est gratuit ?"
+        answer: "Oui, le code est publié en open source [1]."
+        searches: ["Petri est-il gratuit ?"]
+      - question: "il sert à quoi exactement ?"
+        answer: "Il lance des agents auditeurs qui testent un modèle dans des scénarios variés [1]."
+        searches: ["À quoi sert Petri exactement ?"]
+    text: "quels comportements a-t-il trouvés ?"
+    expected_sources: [research_petri-open-source-auditing.md, research_donating-open-source-petri.md]
+
+  # --- Topic switches: the old subject must not leak into the search -----------
+  - id: s01
+    category: switch
+    history:
+      - question: "What is the ASL-3 Standard?"
+        answer: "ASL-3 is a set of deployment and security protections from Anthropic's Responsible Scaling Policy [1]."
+        searches: ["What is the ASL-3 Standard?"]
+    text: "What is the Model Context Protocol?"
+    expected_sources: [news_model-context-protocol.md]
+    leak: [ASL]
+
+  - id: s02
+    category: switch
+    history:
+      - question: "Qu'est-ce que le contextual retrieval ?"
+        answer: "Le contextual retrieval ajoute à chaque chunk un contexte explicatif avant l'indexation [1]."
+        searches: ["Qu'est-ce que le contextual retrieval ?"]
+    text: "Qu'est-ce que l'alignment faking ?"
+    expected_sources: [research_alignment-faking.md]
+    leak: [retrieval]
+
+  - id: s03
+    category: switch
+    history:
+      - question: "How does Anthropic approach red teaming?"
+        answer: "Anthropic red teams its models with domain experts to find national security risks before release [1]."
+        searches: ["How does Anthropic approach red teaming?"]
+    text: "ok, and how much did Anthropic raise in its Series G?"
+    expected_sources: [news_anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation.md]
+    leak: [red team]
+
+  - id: s04
+    category: switch
+    history:
+      - question: "interpretability"
+        answer: "Interpretability research tries to understand what happens inside a neural network [1]."
+        searches: ["interpretability"]
+    text: "tell me about Claude 3.7 Sonnet"
+    expected_sources: [news_claude-3-7-sonnet.md]
+    leak: [interpretab]

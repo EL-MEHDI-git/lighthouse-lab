@@ -21,7 +21,8 @@ from core.generation.prompts import (
     SMALL_TALK_SYSTEM_PROMPT,
 )
 from core.memory.conversation import ConversationMemory
-from core.understanding import FALLBACK, Intent, understand
+from core.memory.history import Exchange, for_answer, for_understanding
+from core.understanding import FALLBACK, Intent, detect_language, understand
 
 
 class RAGPipeline:
@@ -76,24 +77,34 @@ class RAGPipeline:
             Dictionnaire avec la réponse, le contexte et les sources
         """
         memory = self.get_or_create_conversation(session_id)
-        history = memory.get_context_string(max_messages=5) if include_history else ""
+        history = []
+        if include_history:
+            messages = memory.messages
+            history = [
+                Exchange(asked.content, replied.content, replied.metadata.get("searches", []))
+                for asked, replied in zip(messages[::2], messages[1::2])
+            ]
         result = self.answer(question, history)
         memory.add_message("user", question)
-        memory.add_message("assistant", result["answer"], {"context": result["context"]})
+        memory.add_message("assistant", result["answer"],
+                           {"context": result["context"], "searches": result["searches"]})
         return {**result, "session_id": session_id}
 
-    def answer(self, question: str, history: str = "") -> dict:
+    def answer(self, question: str, history: Optional[list[Exchange]] = None) -> dict:
         """
-        Génère une réponse à partir de la question et d'un historique fourni.
+        Génère une réponse à partir de la question et des derniers échanges.
 
         1. Compréhension : conversation ou question ? Quelles recherches lancer ?
+           Elle lit l'historique compact et réécrit une question de suivi
+           (« et ses inconvénients ? ») en recherche autonome.
         2. Conversation → réponse directe, sans recherche ni sources.
         3. Question → une recherche par sujet, contexte partagé entre les
            recherches, une seule réponse qui cite ses documents [n].
         """
-        plan = understand(question, history) if UNDERSTANDING_ENABLED else FALLBACK
+        history = history or []
+        plan = understand(question, for_understanding(history)) if UNDERSTANDING_ENABLED else FALLBACK
         if plan.intent == Intent.SMALL_TALK:
-            return self._small_talk(question, history)
+            return self._small_talk(question, history, detect_language(question))
 
         searches = plan.search_queries(question)
         parts = [(query, search(query, self.top_k, self.domain)) for query in searches]
@@ -104,7 +115,9 @@ class RAGPipeline:
             topics = "\n".join(f"{index}. {query}" for index, query in enumerate(searches, start=1))
             user_prompt += RAG_PARTS_PROMPT.format(count=len(searches), topics=topics)
         if history:
-            user_prompt = f"Conversation history:\n{history}\n\n{user_prompt}"
+            # La génération voit le message d'origine et les réponses entières :
+            # la réécriture ne sert qu'à la recherche.
+            user_prompt = f"Conversation history:\n{for_answer(history)}\n\n{user_prompt}"
 
         response = generate_response(
             prompt=user_prompt,
@@ -121,12 +134,15 @@ class RAGPipeline:
             "intent": Intent.QUESTION,
         }
 
-    def _small_talk(self, message: str, history: str) -> dict:
+    def _small_talk(self, message: str, history: list[Exchange], language: Optional[str] = None) -> dict:
         """Répond à un message de conversation sans lancer la recherche."""
-        # Rôles explicites : sinon le modèle confond qui remercie qui.
-        prompt = f'The user says: "{message}"\n\nWrite Lighthouse\'s reply.'
+        # Rôles explicites : sinon le modèle confond qui remercie qui. La langue
+        # est donnée explicitement (détectée sur le message seul) : sinon le
+        # modèle suivait la langue de l'historique, ou mélangeait deux langues.
+        target = language or f'the language of "{message}"'
+        prompt = f'The user says: "{message}"\n\nWrite Lighthouse\'s reply in {target}.'
         if history:
-            prompt = f"Conversation so far:\n{history}\n\n{prompt}"
+            prompt = f"Conversation so far:\n{for_understanding(history)}\n\n{prompt}"
         # Même modèle que la compréhension (déjà chargé) : llama3.2 confondait
         # les rôles et répondait dans la langue de l'historique.
         response = generate_response(

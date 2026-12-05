@@ -15,12 +15,15 @@ flowchart LR
 
 1. [React](../web/src/main.tsx) charge la liste des conversations au démarrage.
    Au premier envoi d’un nouveau chat, React crée sa conversation via l’API.
-2. [FastAPI](../api/main.py) charge jusqu’aux cinq derniers messages depuis
-   PostgreSQL et les transmet au [pipeline RAG](../core/rag/pipeline.py).
+2. [FastAPI](../api/main.py) charge les trois derniers échanges complets
+   (question, réponse, recherches lancées) depuis PostgreSQL et les transmet au
+   [pipeline RAG](../core/rag/pipeline.py).
 3. La [couche de compréhension](../core/understanding/analyzer.py) classe le
    message. Une salutation, un remerciement ou « qui es-tu ? » reçoit une réponse
-   directe, sans recherche ni sources. Une question est découpée en sujets, avec
-   une recherche par sujet (une seule dans la plupart des cas, trois au plus).
+   directe, sans recherche ni sources, dans la langue du message. Une question est
+   découpée en sujets, avec une recherche par sujet (une seule dans la plupart des
+   cas, trois au plus). Une question de suivi est réécrite avec l’historique pour
+   que la recherche soit autonome (voir [Questions de suivi](#questions-de-suivi)).
    Chaque recherche a son propre contexte de 4 000 caractères et les documents
    sont numérotés : la réponse cite [1], [2]… dans l'ordre de la liste Sources.
 4. À la première vraie question du chat, `qwen2.5:7b` résume la question et la
@@ -43,7 +46,7 @@ La CLI et l’endpoint historique `POST /api/ask` gardent
 | Élément | Champs principaux | Rôle |
 |---|---|---|
 | `conversations` | UUID, propriétaire, titre, titre généré ou non, dates de création et de modification, version | Lister les chats du propriétaire par activité récente et contrôler les écritures concurrentes |
-| `conversation_messages` | Conversation, position, rôle, texte, date, identifiant de requête, sources pour le rôle assistant | Rejouer les échanges dans l’ordre et reconnaître une soumission déjà enregistrée |
+| `conversation_messages` | Conversation, position, rôle, texte, date, identifiant de requête ; pour le rôle assistant, sources et recherches lancées | Rejouer les échanges dans l’ordre, reconnaître une soumission déjà enregistrée et donner le sujet de la conversation à la compréhension |
 
 Chaque réponse conserve une copie des passages affichés, avec le nom du fichier,
 l’URL de l’article d’origine et le texte de l’extrait. Un nouveau découpage ou une
@@ -114,9 +117,36 @@ conversation. L’identité du propriétaire viendra du serveur.
    l’API signale un conflit pour que le client recharge le chat avant de réessayer.
 
 La conservation des messages et la taille de l’historique envoyé au modèle sont
-deux paramètres indépendants. Le premier jalon garde le comportement actuel du
-retrieval. La reformulation des questions de suivi pourra être testée ensuite
-sur des échanges enregistrés comme cas d’évaluation.
+deux paramètres indépendants : tous les messages restent en base, le pipeline
+n’en reçoit que les trois derniers échanges.
+
+### Questions de suivi
+
+« And its drawbacks? » ne nomme pas son sujet : cherché tel quel, il ramène des
+passages sans rapport. L’appel de découpage lit donc l’historique et écrit une
+recherche autonome : « What are the drawbacks of contextual retrieval? ».
+
+| Lecteur | Ce qu’il reçoit de l’historique | Pourquoi |
+|---|---|---|
+| Compréhension (classification, découpage) | Les 3 derniers échanges : questions, lignes « Searched: » avec les recherches lancées, 300 premiers caractères des réponses | Assez pour trouver le sujet, sans le bruit ni la latence de réponses de 1 800 caractères |
+| Génération | Les 3 derniers échanges, réponses entières | Poursuivre la conversation (« détaille le deuxième point ») |
+| Réponse de conversation | L’historique compact et la langue détectée sur le message seul | Un « merci ! » après un échange en anglais reçoit une réponse en français |
+
+- **La fenêtre compte des échanges, pas des messages.** L’ancienne limite de cinq
+  messages pouvait commencer par une réponse dont la question était coupée.
+- **La réécriture ne sert qu’à chercher.** La génération reçoit le message
+  d’origine et l’historique : la réponse reste naturelle.
+- **Les recherches sont enregistrées avec chaque réponse** (colonne `searches`).
+  Dans une chaîne de suivis, la question d’origine finit par sortir de la
+  fenêtre ; les recherches réécrites nomment encore le sujet.
+- **Un nouveau sujet n’hérite pas de l’ancien.** « What is MCP? » après une
+  question sur ASL-3 reste « What is MCP? ».
+
+`scripts/eval_followup.py` le mesure sur 18 conversations : 2/16 suivis trouvés
+avec le message brut, 16/16 avec la réécriture, et aucun changement de sujet
+contaminé. La fenêtre de contexte des réponses passe à 8 192 tokens : trois
+recherches et trois échanges atteignent ~3 500 tokens de prompt, au bord des
+4 096 par défaut d’Ollama.
 
 ### Validation du premier jalon
 

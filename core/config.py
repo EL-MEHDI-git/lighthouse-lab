@@ -46,6 +46,10 @@ OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://localhost:11434")
 LLM_MODEL = os.getenv("OLLAMA_MODEL", "llama3.2")
 LLM_TEMPERATURE = 0.7
 LLM_MAX_TOKENS = 1024
+# Fenêtre de contexte des réponses (prompt + réponse), en tokens. Ollama utilise
+# 4096 par défaut : 3 recherches de 4000 caractères + 3 échanges d'historique
+# atteignent ~3500 tokens de prompt, et Ollama coupe sans prévenir ce qui dépasse.
+LLM_NUM_CTX = 8192
 
 # =============================================================================
 # RAG / RECHERCHE
@@ -89,5 +93,7 @@ UNDERSTANDING_MODEL = os.getenv("UNDERSTANDING_MODEL", "qwen2.5:7b")
 # =============================================================================
 # MÉMOIRE DE CONVERSATION
 # =============================================================================
-MEMORY_MAX_HISTORY = 20            # Nombre max de messages conservés par session
-MEMORY_HISTORY_IN_CONTEXT = 5      # Messages d'historique injectés dans le prompt
+MEMORY_MAX_HISTORY = 20            # Nombre max de messages conservés par session (CLI)
+HISTORY_EXCHANGES = 3              # Échanges complets (question + réponse) transmis au pipeline
+HISTORY_ANSWER_CHARS = 300         # Début de chaque réponse vu par la compréhension
+                                   # (la génération reçoit les réponses entières)
