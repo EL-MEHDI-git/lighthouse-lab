@@ -6,6 +6,8 @@
 # The costly error is a question classified as small_talk: the user gets no
 # documented answer. The reverse only costs one useless search.
 # `history` is optional: the recent conversation, as the pipeline sends it.
+# `searches` (questions only) is the expected number of searches: 1 for one topic,
+# 2 or 3 when the message asks about separate topics. Defaults to 1.
 
 messages:
   # --- Greetings ---------------------------------------------------------------
@@ -39,7 +41,7 @@ messages:
   - {text: "Qu'est-ce que le contextual retrieval ?", intent: question, category: plain}
   - {text: "When was Claude 3.5 Sonnet released?", intent: question, category: plain}
   - {text: "Explain the Responsible Scaling Policy", intent: question, category: plain}
-  - {text: "compare Claude Opus and Claude Haiku", intent: question, category: plain}
+  - {text: "compare Claude Opus and Claude Haiku", intent: question, category: plain, searches: 2}
 
   # --- Greeting + question (must search) ---------------------------------------
   - {text: "hi, what is ASL-3?", intent: question, category: greeting_question}
@@ -59,3 +61,17 @@ messages:
   - {text: "can you give more details?", intent: question, category: followup, history: "User: What is ASL-3?\nAssistant: ASL-3 is a level of Anthropic's Responsible Scaling Policy..."}
   - {text: "pourquoi ?", intent: question, category: followup, history: "User: Is the reranker useful?\nAssistant: On this corpus it did not improve results..."}
   - {text: "ok and who wrote it?", intent: question, category: followup, history: "User: Summarize the article on building effective agents\nAssistant: The article explains workflows and agents..."}
+
+  # --- Compound: separate topics, one search each ------------------------------
+  - {text: "What is ASL-3 and how does Claude Code sandboxing work?", intent: question, category: compound, searches: 2}
+  - {text: "explique-moi l'alignment faking et les constitutional classifiers", intent: question, category: compound, searches: 2}
+  - {text: "Tell me about Petri, ISO 42001 and the Economic Index", intent: question, category: compound, searches: 3}
+  - {text: "hi! what is SynthID, and how much did Anthropic raise in the Series G?", intent: question, category: compound, searches: 2}
+  - {text: "compare red teaming and interpretability research", intent: question, category: compound, searches: 2}
+  - {text: "Quels sont les modèles Claude 3.5 ? Et c'est quoi Constitutional AI ?", intent: question, category: compound, searches: 2}
+
+  # --- One topic, several aspects: must stay one search ------------------------
+  - {text: "What is contextual retrieval and how does it improve RAG?", intent: question, category: one_topic, searches: 1}
+  - {text: "What is MCP, who created it and why?", intent: question, category: one_topic, searches: 1}
+  - {text: "Qu'est-ce que Claude 3.7 Sonnet et quand est-il sorti ?", intent: question, category: one_topic, searches: 1}
+  - {text: "How does Anthropic do red teaming and what did they learn from it?", intent: question, category: one_topic, searches: 1}

@@ -19,15 +19,17 @@ flowchart LR
    PostgreSQL et les transmet au [pipeline RAG](../core/rag/pipeline.py).
 3. La [couche de compréhension](../core/understanding/analyzer.py) classe le
    message. Une salutation, un remerciement ou « qui es-tu ? » reçoit une réponse
-   directe, sans recherche ni sources. Une question part en recherche
-   documentaire, qui utilise la question seule.
+   directe, sans recherche ni sources. Une question est découpée en sujets, avec
+   une recherche par sujet (une seule dans la plupart des cas, trois au plus).
+   Chaque recherche a son propre contexte de 4 000 caractères et les documents
+   sont numérotés : la réponse cite [1], [2]… dans l'ordre de la liste Sources.
 4. À la première vraie question du chat, `qwen2.5:7b` résume la question et la
    réponse en un [titre de 3 à 6 mots](../core/generation/titles.py), dans la
    langue de la question. Tant que le chat ne contient que des salutations, le
    premier message sert de titre provisoire.
 5. Après génération, l’API sauvegarde la question, la réponse, les passages
-   retrouvés et, le cas échéant, le titre. Certains passages peuvent être écartés du prompt par la limite de
-   taille du contexte documentaire. React affiche les extraits sous la réponse.
+   placés dans le contexte (ceux que le modèle a lus) et, le cas échéant, le
+   titre. React affiche les extraits sous la réponse.
 6. Sélectionner un chat dans la barre latérale recharge ses échanges et ses
    extraits depuis PostgreSQL, y compris après un redémarrage.
 

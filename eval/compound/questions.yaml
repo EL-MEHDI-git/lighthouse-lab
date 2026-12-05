@@ -1,0 +1,69 @@
+# Compound questions: each one joins two or three golden-set questions.
+# Each part lists the documents that should reach the LLM context for it,
+# taken from eval/golden/ai_engineering.yaml (the golden id is noted).
+#
+# The metric is per part: is at least one expected document among the passages
+# the LLM actually sees? A compound question with one part covered and the
+# other missed gets an incomplete answer, whatever its overall score.
+
+questions:
+  - id: c01
+    text: "What is the ASL-3 Standard and how does sandboxing work in Claude Code?"
+    parts:
+      - {golden: q01, expected_sources: [news_activating-asl3-protections.md]}
+      - {golden: q11, expected_sources: [research_claude-code-sandboxing.md]}
+
+  - id: c02
+    text: "c'est quoi le Model Context Protocol et comment Anthropic aborde le red teaming ?"
+    parts:
+      - {golden: q04, expected_sources: [news_model-context-protocol.md]}
+      - {golden: q15, expected_sources: [news_frontier-threats-red-teaming-for-ai-safety.md, news_challenges-in-red-teaming-ai-systems.md, research_strategic-warning-for-ai-risk-progress-and-insights-from-our-frontier-red-team.md]}
+
+  - id: c03
+    text: "Explain alignment faking and constitutional classifiers"
+    parts:
+      - {golden: q13, expected_sources: [research_alignment-faking.md]}
+      - {golden: q17, expected_sources: [research_constitutional-classifiers.md]}
+
+  - id: c04
+    text: "How much did Anthropic raise in its Series G, and how does it use Amazon Trainium chips?"
+    parts:
+      - {golden: q08, expected_sources: [news_anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation.md]}
+      - {golden: q19, expected_sources: [news_anthropic-amazon-trainium.md]}
+
+  - id: c05
+    text: "Qu'est-ce que le contextual retrieval et que peut faire la fonction computer use de Claude ?"
+    parts:
+      - {golden: q16, expected_sources: [research_contextual-retrieval.md]}
+      - {golden: q12, expected_sources: [news_3-5-models-and-computer-use.md]}
+
+  - id: c06
+    text: "Tell me about Petri, the ISO 42001 certification and the Anthropic Economic Index"
+    parts:
+      - {golden: q05, expected_sources: [research_donating-open-source-petri.md]}
+      - {golden: q03, expected_sources: [news_anthropic-achieves-iso-42001-certification-for-responsible-ai.md]}
+      - {golden: q20, expected_sources: [research_the-anthropic-economic-index.md, research_economic-index-primitives.md, research_economic-index-geography.md]}
+
+  - id: c07
+    text: "What is Claude 3.7 Sonnet and what is constitutional AI?"
+    parts:
+      - {golden: q18, expected_sources: [news_claude-3-7-sonnet.md]}
+      - {golden: q10, expected_sources: [news_claudes-constitution.md, research_constitutional-ai-harmlessness-from-ai-feedback.md, research_collective-constitutional-ai-aligning-a-language-model-with-public-input.md]}
+
+  - id: c08
+    text: "How does Claude watermark generated text? Also, which campus worked on the Model Hardware Standard?"
+    parts:
+      - {golden: q09, expected_sources: [news_claude-text-watermark.md]}
+      - {golden: q07, expected_sources: [news_model-hardware-standard-research-preview.md]}
+
+  - id: c09
+    text: "compare alignment faking and red teaming"
+    parts:
+      - {golden: q13, expected_sources: [research_alignment-faking.md]}
+      - {golden: q15, expected_sources: [news_frontier-threats-red-teaming-for-ai-safety.md, news_challenges-in-red-teaming-ai-systems.md, research_strategic-warning-for-ai-risk-progress-and-insights-from-our-frontier-red-team.md]}
+
+  - id: c10
+    text: "Parle-moi de la certification ISO 42001 et du protocole MCP"
+    parts:
+      - {golden: q03, expected_sources: [news_anthropic-achieves-iso-42001-certification-for-responsible-ai.md]}
+      - {golden: q04, expected_sources: [news_model-context-protocol.md]}
