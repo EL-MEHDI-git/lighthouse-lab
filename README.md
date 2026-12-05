@@ -15,7 +15,7 @@ Lighthouse is a RAG (Retrieval-Augmented Generation) system designed to:
 |---|---|---|
 | Database | PostgreSQL 16 + pgvector (Docker) | Vecteurs + full-text + métadonnées dans un seul moteur |
 | Embeddings | `BAAI/bge-m3` (local, 1024 dims) | Multilingue, 8192 ctx, excellent en retrieval dense |
-| LLM | Ollama (`llama3.2`) | 100 % local, aucune clé API |
+| LLM | Ollama : `llama3.2` (réponses), `qwen2.5:7b` (compréhension) | 100 % local, aucune clé API ; chaque modèle choisi par la mesure |
 | Chunking | `langchain-text-splitters` (Markdown-aware) | Sections sémantiques plutôt que coupes arbitraires |
 | Recherche | pgvector (dense) + Postgres FTS (lexical), fusion RRF | Comprend le sens **et** les termes exacts, sans dépendance supplémentaire |
 | Extraction | `trafilatura` | Supprime nav/footer/boilerplate automatiquement |
@@ -158,7 +158,7 @@ Voir [Architecture du chat et conception de l’historique](docs/chat-architectu
 lighthouse-lab/
 ├── api/                    # Endpoint FastAPI du chat
 ├── web/                    # Espace de travail React (modules, thème), proxy Vite
-├── docs/                   # Architecture du chat et historique proposé
+├── docs/                   # Architecture du chat et historique
 ├── core/
 │   ├── config.py           # ⭐ Tous les paramètres (modèles, chunking, DB, ...)
 │   ├── db/                 # Connexion, schéma, requêtes SQL
@@ -261,10 +261,6 @@ en base et chaque `anchor` doit être présent dans le document. Un golden set c
 Résultat par défaut sauvegardé dans `eval/results/<date>_<config>.json` — l'historique
 est versionné, donc on peut comparer deux mois plus tard.
 
-**Pourquoi des `source` et pas des IDs de chunks ?** Les IDs changent à chaque
-re-découpage. Les noms de fichiers non. Le golden set survit ainsi au re-chunking,
-au re-embedding et au contextual retrieval.
-
 #### Mesure de référence (20 questions, 11/11/2026)
 
 | Configuration | Recall@5 | MRR | Couverture | Temps/question |
@@ -315,10 +311,12 @@ python scripts/eval_understanding.py                    # modèle de config
 python scripts/eval_understanding.py --model llama3.2   # comparer un autre modèle
 ```
 
-38 messages étiquetés dans `eval/understanding/intents.yaml` : salutations, remerciements,
+Messages étiquetés dans `eval/understanding/intents.yaml` : salutations, remerciements,
 questions simples, salutation + question, questions courtes (« MCP »), questions de suivi.
 L'erreur qui compte est la **question manquée** (classée conversation → aucune recherche) :
 elle doit rester à 0. L'inverse ne coûte qu'une recherche inutile.
+
+Choix du modèle, mesuré sur les 38 premiers messages du jeu :
 
 | Modèle | Exactitude | Questions manquées | Latence médiane |
 |---|---|---|---|
@@ -371,7 +369,7 @@ de la question et est 60 % plus lent.
 python scripts/eval_followup.py
 ```
 
-18 conversations courtes (`eval/followup/conversations.yaml`) construites sur le golden set : 16 se
+20 conversations courtes (`eval/followup/conversations.yaml`) construites sur le golden set : 16 se
 terminent par une question de suivi (« and its drawbacks? », « et le prix ? », « qui peut l'utiliser ? »)
 et 4 par un changement de sujet, qui ne doit pas hériter de l'ancien. Pour chacune : un document
 attendu est-il dans les passages que le LLM lit ?
@@ -585,30 +583,15 @@ message
 - **Limite connue :** le lexical est configuré en `'english'`. Une question en français ne matchera
   pas lexicalement — mais le dense porte seul, la fusion restant correcte.
 
-### État des lieux
-
-| Composant | État |
-|---|---|
-| Scraping `trafilatura` (contenu principal, sans boilerplate) | ✅ fait |
-| Chunking Markdown par section + filtre + dédup | ✅ fait |
-| Embeddings bge-m3 (1024 dims) | ✅ fait |
-| Base pgvector — 486 docs / 6 942 chunks, 0 doublon | ✅ à jour |
-| Recherche cosine (Postgres) | ✅ fait |
-| Diversité MMR | ✅ fait |
-| **Hybrid search** (dense + lexical, RRF) | ✅ fait |
-| **Reranker (`bge-reranker-v2-m3`)** | ✅ code fait · ⚪ désactivé (mesuré sans gain) |
-| Contextual retrieval | ❌ pas encore |
-| **Golden set / évaluation** | ✅ 20 questions, Recall@5 / MRR |
-
 ## Architecture decisions
 
-Cette section documente **pourquoi** chaque brique a été choisie. Elle sert de garde-fou :
-avant d'ajouter une dépendance ou de changer une stratégie, on vérifie qu'on ne casse pas
-un de ces choix.
+Cette section documente **pourquoi** chaque brique du retrieval a été choisie. Elle sert de
+garde-fou : avant d'ajouter une dépendance ou de changer une stratégie, on vérifie qu'on ne casse
+pas un de ces choix.
 
 ### 1. Code RAG maison plutôt que LangChain complet
 
-**Décision :** pipeline RAG écrit à la main (~800 lignes dans `core/`, ~1 200 au total avec les
+**Décision :** pipeline RAG écrit à la main (~1 900 lignes dans `core/`, ~3 300 avec l'API et les
 scripts), LangChain utilisé uniquement via `langchain-text-splitters`.
 
 **Pourquoi :**
@@ -628,7 +611,7 @@ connecteurs (PDF, Notion, web) — là l'écosystème fait gagner du temps.
 **Décision :** PostgreSQL + extension `pgvector`.
 
 **Pourquoi :**
-- **Un seul moteur** — vecteurs, métadonnées et (bientôt) full-text dans la même base : une
+- **Un seul moteur** — vecteurs, métadonnées, full-text et conversations dans la même base : une
   seule transaction, un seul backup, un seul `docker-compose`.
 - **Zéro dépendance supplémentaire** — pas de Qdrant/Weaviate/Chroma à faire tourner.
 - **SQL complet** — filtres par domaine/date/source en `WHERE`, ce qu'on aurait de toute façon à
@@ -706,9 +689,9 @@ pour les sections trop longues, puis filtrage et déduplication.
 l'ordre jusqu'à la limite. Une question composée de 3 sujets envoie donc jusqu'à 12 000 caractères.
 
 **Pourquoi :** un contexte trop long dilue l'attention du LLM et allonge la génération. On préfère
-8 chunks pertinents à 30 chunks moyens. Pour les questions composées, partager les 4 000 caractères
-entre les sujets a été mesuré : les documents classés 3ᵉ à 5ᵉ étaient coupés (17/21 parties
-couvertes contre 20/21 avec 4 000 par sujet). Les sources affichées sous une réponse sont
+8 chunks pertinents à 30 chunks moyens. Pour les questions composées, 2 500 caractères par
+recherche ont été mesurés : les documents classés 3ᵉ à 5ᵉ étaient coupés (17/21 parties
+couvertes contre 20/21 avec 4 000 par recherche). Les sources affichées sous une réponse sont
 exactement les passages placés dans le contexte, dans l'ordre de leurs numéros.
 
 ### 8. Hybrid search plutôt que dense seul
@@ -769,14 +752,8 @@ sur `Model Hardware Standard` — deux chunks hors sujet entraient dans le top 5
 plus le chargement du modèle, ~7 s). Le ratio « ×15 » affiché par le script est trompeur : il
 compare à une recherche sans reranker qui prend 0,1 s.
 
-**Verdict du golden set (11/11/2026) — le reranker n'est pas rentable ici :**
-
-| Configuration | Recall@5 | MRR | Temps/question |
-|---|---|---|---|
-| `hybrid` (sans reranker) | **1.00** | **0.84** | 0.36 s |
-| `hybrid+rerank` | 0.95 | 0.82 | 2.05 s |
-
-Il fait perdre un document attendu, dégrade légèrement le MRR, et coûte **5,7× plus cher**.
+**Verdict du golden set (11/11/2026) — le reranker n'est pas rentable ici** (tableau complet dans
+*Mesure de référence*) : Recall@5 1.00 → 0.95, MRR 0.84 → 0.82, et **5,7× plus cher**.
 Vérification faite **sans MMR** (prendre directement son top-5) : mêmes chiffres — ce n'est donc
 pas MMR qui l'annule, c'est le cross-encoder lui-même qui reclasse mal sur ce corpus.
 → `RERANK_ENABLED = False` par défaut. Le module reste en place : c'est un flag à réactiver
