@@ -26,6 +26,7 @@ anthropic.com, et **Show passages** déplie les extraits sur place.
 Le panneau latéral reprend les documents d’origine et leurs liens. **New chat** démarre une autre conversation. La
 navigation permet de retrouver les conversations sauvegardées après actualisation.
 Chaque chat prend un titre court généré à partir de sa première vraie question.
+Une question de suivi (« and its drawbacks? ») est comprise grâce aux échanges précédents.
 
 Pour préparer une nouvelle installation, installe les dépendances Python
 depuis `requirements.txt` dans le venv du projet, puis lance `npm ci` dans

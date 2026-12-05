@@ -12,20 +12,24 @@ Un seul appel faisant les deux tâches a été mesuré : le découpage dégradai
 classification (une vraie question restait sans recherche). Deux appels coûtent
 ~0,7 s de plus par question, mais chaque prompt reste simple et mesurable seul.
 
-Passe suivante : réécrire les questions de suivi à partir de l'historique, dans
-la même liste `searches`.
+Passe 3 : le découpage lit aussi l'historique compact (questions, recherches
+déjà lancées, début des réponses) et réécrit une question de suivi en
+recherche autonome : « et ses inconvénients ? » → « What are the drawbacks of
+contextual retrieval? ». La réécriture ne sert qu'à chercher.
 
 Règle de sûreté : en cas de doute ou d'erreur, le message est traité comme une
 question cherchée telle quelle. Le pire cas redevient le comportement d'origine.
 """
 import logging
 from enum import Enum
+from typing import Optional
 
 from pydantic import BaseModel, Field, ValidationError
 
 from core.config import UNDERSTANDING_MODEL
 from core.generation.llm_client import generate_json
 from core.generation.prompts import (
+    LANGUAGE_SYSTEM_PROMPT,
     SEARCH_PLAN_SYSTEM_PROMPT,
     UNDERSTANDING_SYSTEM_PROMPT,
     UNDERSTANDING_USER_PROMPT,
@@ -51,6 +55,10 @@ class SearchPlan(BaseModel):
     # (« Claude Opus », « Claude Haiku ») et non sur la grammaire de la phrase.
     topics: list[str] = Field(description="The distinct subjects the user asks about, as short names")
     searches: list[str] = Field(description="One self-contained search question per topic")
+
+
+class Language(BaseModel):
+    language: str = Field(description="The language the message is written in, as an English name: English, French…")
 
 
 class QueryPlan(BaseModel):
@@ -100,6 +108,17 @@ def classify(message: str, history: str = "", model: str = UNDERSTANDING_MODEL) 
     """Conversation ou question ? En cas d'échec : question."""
     result = _ask(Classification, UNDERSTANDING_SYSTEM_PROMPT, message, history, model)
     return result.intent if result else Intent.QUESTION
+
+
+def detect_language(message: str, model: str = UNDERSTANDING_MODEL) -> Optional[str]:
+    """Langue du message seul, pour la réponse de conversation.
+
+    Sans historique, volontairement : avec l'historique dans le prompt (même dans
+    la classification), « thanks a lot! » après un échange en français était
+    détecté comme du français. None en cas d'échec.
+    """
+    result = _ask(Language, LANGUAGE_SYSTEM_PROMPT, message, "", model)
+    return result.language.strip() or None if result else None
 
 
 def plan_searches(message: str, history: str = "", model: str = UNDERSTANDING_MODEL) -> SearchPlan:

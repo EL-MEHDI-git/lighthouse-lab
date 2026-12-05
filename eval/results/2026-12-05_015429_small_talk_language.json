@@ -1,0 +1,128 @@
+{
+  "timestamp": "2026-12-05_015429",
+  "dataset": "language.yaml",
+  "correct": "12/12",
+  "switches_correct": "8/8",
+  "rows": [
+    {
+      "text": "merci !",
+      "history": "en",
+      "expected": "fr",
+      "intent": "small_talk",
+      "language_given": "French",
+      "reply": "De rien ! Vous avez d'autres questions sur l'ASL-3 ou tout autre sujet lié à l'IA ?",
+      "detected": "fr",
+      "ok": true
+    },
+    {
+      "text": "merci beaucoup, c'est très clair",
+      "history": "en",
+      "expected": "fr",
+      "intent": "small_talk",
+      "language_given": "French",
+      "reply": "Je vous en prie! C'est exactement ce que je voulais expliquer. Si vous avez d'autres questions sur l'IA ou la politique de déploiement responsable chez Anthropic, n'hésitez pas à me les poser.",
+      "detected": "fr",
+      "ok": true
+    },
+    {
+      "text": "à demain",
+      "history": "en",
+      "expected": "fr",
+      "intent": "small_talk",
+      "language_given": "French",
+      "reply": "Au revoir! N'hésitez pas à me poser une question sur les sujets que je connais si vous le souhaitez.",
+      "detected": "fr",
+      "ok": true
+    },
+    {
+      "text": "super, bonne soirée",
+      "history": "en",
+      "expected": "fr",
+      "intent": "small_talk",
+      "language_given": "French",
+      "reply": "Bonne soirée! N'hésitez pas à me poser des questions sur l'IA si vous en avez.",
+      "detected": "fr",
+      "ok": true
+    },
+    {
+      "text": "gracias",
+      "history": "en",
+      "expected": "es",
+      "intent": "small_talk",
+      "language_given": "Spanish",
+      "reply": "De nada, ¿tenés alguna pregunta sobre ASL-3 o cualquier otro tema relacionado con el AI?",
+      "detected": "es",
+      "ok": true
+    },
+    {
+      "text": "thanks a lot!",
+      "history": "fr",
+      "expected": "en",
+      "intent": "small_talk",
+      "language_given": "English",
+      "reply": "You're welcome! Would you like to know more about ASL-3 or any other topic related to AI?",
+      "detected": "en",
+      "ok": true
+    },
+    {
+      "text": "great, bye",
+      "history": "fr",
+      "expected": "en",
+      "intent": "small_talk",
+      "language_given": "English",
+      "reply": "Great to have talked with you! If you have any more questions about AI or related topics, feel free to ask. Goodbye!",
+      "detected": "en",
+      "ok": true
+    },
+    {
+      "text": "who are you?",
+      "history": "fr",
+      "expected": "en",
+      "intent": "small_talk",
+      "language_given": "English",
+      "reply": "I'm Lighthouse, here to chat about AI topics. Feel free to ask me anything!",
+      "detected": "en",
+      "ok": true
+    },
+    {
+      "text": "thank you!",
+      "history": "en",
+      "expected": "en",
+      "intent": "small_talk",
+      "language_given": "English",
+      "reply": "You're welcome! If you have any questions about AI safety, engineering, or anything else related to our work, feel free to ask.",
+      "detected": "en",
+      "ok": true
+    },
+    {
+      "text": "merci !",
+      "history": "fr",
+      "expected": "fr",
+      "intent": "small_talk",
+      "language_given": "French",
+      "reply": "De rien ! Vous pouvez me poser une question sur l'AI si vous en avez.",
+      "detected": "fr",
+      "ok": true
+    },
+    {
+      "text": "merci",
+      "history": "none",
+      "expected": "fr",
+      "intent": "small_talk",
+      "language_given": "French",
+      "reply": "De rien! N'hésitez pas à me poser une question sur l'IA si vous en avez.",
+      "detected": "fr",
+      "ok": true
+    },
+    {
+      "text": "hello",
+      "history": "none",
+      "expected": "en",
+      "intent": "small_talk",
+      "language_given": "English",
+      "reply": "Hello! Nice to meet you. Do you have any questions about AI or related topics?",
+      "detected": "en",
+      "ok": true
+    }
+  ]
+}

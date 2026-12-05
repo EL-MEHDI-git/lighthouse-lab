@@ -5,6 +5,8 @@ from contextlib import closing
 from psycopg2.extras import Json, RealDictCursor
 
 from core.db.connection import get_connection
+from core.config import HISTORY_EXCHANGES
+from core.memory.history import Exchange
 
 
 class ConversationNotFound(Exception):
@@ -55,7 +57,7 @@ def _turn(row):
 
 TURN_QUERY = """
     SELECT question.request_id, question.content AS question,
-           answer.content AS answer, answer.sources
+           answer.content AS answer, answer.sources, answer.searches
     FROM conversation_messages AS question
     JOIN conversation_messages AS answer
       ON answer.conversation_id = question.conversation_id
@@ -87,22 +89,23 @@ def prepare_turn(owner_id, conversation_id, request_id, question):
         chat = _conversation(cursor, owner_id, conversation_id)
         previous = _previous_turn(cursor, conversation_id, request_id, question)
         if previous is not None:
-            return chat, "", {**previous, "title": chat["title"]}
+            return chat, [], {**previous, "title": chat["title"]}
 
+        # Les derniers échanges complets, du plus ancien au plus récent.
         cursor.execute(
-            """SELECT role, content FROM conversation_messages
-               WHERE conversation_id = %s AND position <= %s
-               ORDER BY position DESC LIMIT 5""",
-            (conversation_id, chat["version"] * 2),
+            TURN_QUERY + " AND question.position <= %s ORDER BY question.position DESC LIMIT %s",
+            (conversation_id, chat["version"] * 2, HISTORY_EXCHANGES),
         )
-        history = "\n".join(
-            f"{row['role'].capitalize()}: {row['content']}" for row in reversed(cursor.fetchall())
-        )
+        history = [
+            Exchange(row["question"], row["answer"], row["searches"]) for row in reversed(cursor.fetchall())
+        ]
         return chat, history, None
 
 
-def save_turn(owner_id, conversation_id, request_id, version, question, answer, sources, title=None):
-    """Save one exchange. `title` is the generated title, or None to keep the current one.
+def save_turn(owner_id, conversation_id, request_id, version, question, answer, sources,
+              searches=(), title=None):
+    """Save one exchange. `searches` are the searches the answer ran (empty for small talk);
+    `title` is the generated title, or None to keep the current one.
 
     The first message stays as a provisional title until a generated title replaces it,
     once: `title_generated` stops any later or concurrent request from renaming the chat.
@@ -117,11 +120,12 @@ def save_turn(owner_id, conversation_id, request_id, version, question, answer, 
 
         cursor.executemany(
             """INSERT INTO conversation_messages
-               (conversation_id, position, request_id, role, content, sources)
-               VALUES (%s, %s, %s, %s, %s, %s)""",
+               (conversation_id, position, request_id, role, content, sources, searches)
+               VALUES (%s, %s, %s, %s, %s, %s, %s)""",
             [
-                (conversation_id, version * 2 + 1, request_id, "user", question, Json([])),
-                (conversation_id, version * 2 + 2, request_id, "assistant", answer, Json(sources)),
+                (conversation_id, version * 2 + 1, request_id, "user", question, Json([]), Json([])),
+                (conversation_id, version * 2 + 2, request_id, "assistant", answer, Json(sources),
+                 Json(list(searches))),
             ],
         )
         cursor.execute(

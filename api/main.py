@@ -141,5 +141,6 @@ def send_message(conversation_id: UUID, request: TurnRequest):
 
     sources = [Passage(**source).model_dump() for source in result["sources"]]
     return conversations.save_turn(
-        LOCAL_OWNER, chat_id, request_id, chat["version"], question, result["answer"], sources, title
+        LOCAL_OWNER, chat_id, request_id, chat["version"], question, result["answer"], sources,
+        result["searches"], title,
     )

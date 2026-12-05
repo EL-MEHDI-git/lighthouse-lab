@@ -3,7 +3,7 @@ Client pour interagir avec Ollama (LLM local).
 """
 from typing import Optional
 import ollama
-from core.config import OLLAMA_HOST, LLM_MODEL, LLM_TEMPERATURE, LLM_MAX_TOKENS
+from core.config import OLLAMA_HOST, LLM_MODEL, LLM_TEMPERATURE, LLM_MAX_TOKENS, LLM_NUM_CTX
 
 
 def get_ollama_client():
@@ -47,7 +47,8 @@ def generate_response(
             messages=messages,
             options={
                 "temperature": temperature,
-                "num_predict": max_tokens
+                "num_predict": max_tokens,
+                "num_ctx": LLM_NUM_CTX,
             }
         )
         return response["message"]["content"]

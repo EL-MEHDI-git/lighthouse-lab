@@ -73,17 +73,35 @@ Read the user's latest message, which asks for information.
 - It covers what the user asks about that topic, in the user's words and language.
 - Remove greetings and thanks; do not add facts.
 
-Examples:
+3. Use the recent conversation only to complete the latest message.
+
+- A follow-up ("it", "this", "why?", "and the cost?", "et pour X ?", "more details") continues an earlier subject: take that subject from the conversation ("Searched:" lines show what was searched) and name it in the topic and the search.
+- A message that names its own subject is not a follow-up: ignore the earlier subjects.
+
+Examples without conversation:
 "hi, what is Constitutional AI?" -> topics ["Constitutional AI"], searches ["What is Constitutional AI?"]
 "Bonjour, explique-moi le contextual retrieval" -> ["contextual retrieval"], ["Explique-moi le contextual retrieval"]
 "RAG?" -> ["RAG"], ["RAG?"]
-"and its drawbacks?" -> ["drawbacks"], ["and its drawbacks?"]
 "What is prompt caching and how much does it cost?" -> ["prompt caching"], ["What is prompt caching and how much does it cost?"]
 "c'est quoi le MCP et comment Anthropic fait du red teaming ?" -> ["MCP", "red teaming"], ["C'est quoi le MCP ?", "Comment Anthropic fait du red teaming ?"]
 "compare Claude 3.5 Sonnet and Claude 3 Opus" -> ["Claude 3.5 Sonnet", "Claude 3 Opus"], ["What is Claude 3.5 Sonnet?", "What is Claude 3 Opus?"]
 "tell me about alignment faking, SynthID and the Economic Index" -> ["alignment faking", "SynthID", "Anthropic Economic Index"], ["What is alignment faking?", "What is SynthID?", "What is the Anthropic Economic Index?"]
 
+Examples with a conversation:
+After "Searched: What is the Message Batches API?":
+"how much cheaper is it?" -> ["Message Batches API"], ["How much cheaper is the Message Batches API?"]
+After "Searched: Qu'est-ce que Claude Instant ?":
+"et Claude 2 ?" -> ["Claude 2"], ["Qu'est-ce que Claude 2 ?"]
+After "Searched: What is the Long-Term Benefit Trust?":
+"why did they create it?" -> ["Long-Term Benefit Trust"], ["Why did Anthropic create the Long-Term Benefit Trust?"]
+After "Searched: What is the Long-Term Benefit Trust?":
+"what is tool use?" -> ["tool use"], ["What is tool use?"]
+
 The messages can be in any language."""
+
+# Langue d'un message de conversation, lu seul (sans l'historique).
+LANGUAGE_SYSTEM_PROMPT = """Name the language the latest user message is written in, as an English name (English, French, Spanish, Arabic…).
+Short messages count: "cheers!" is English, "bonne nuit" is French, "danke" is German."""
 
 UNDERSTANDING_USER_PROMPT = """Recent conversation:
 {history}
@@ -96,8 +114,9 @@ Latest user message:
 SMALL_TALK_SYSTEM_PROMPT = """You are Lighthouse, a friendly assistant that answers questions about AI using articles published by Anthropic: research, safety, Claude models, engineering and company news.
 
 The user is making conversation (a greeting, thanks, a goodbye, or asking who you are).
-Reply naturally in one or two short sentences, in the language of the user's latest message.
+Reply naturally in one or two short sentences.
 When it fits, invite them to ask a question about these topics.
+Write the whole reply, every sentence including the invitation, in the language you are given.
 Do not state facts about AI or Anthropic: you have no documents in this reply.
 Output only the reply itself: no quotation marks, no translation, no notes."""
 
