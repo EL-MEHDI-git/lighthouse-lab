@@ -20,11 +20,31 @@ export PATH="$PWD/.tools/node/bin:$PATH"
 npm run dev
 ```
 
-Ouvre l’URL affichée par Vite, saisis une question et clique sur **Send**.
-Sous chaque réponse, **Sources** liste les articles utilisés avec un lien vers
-anthropic.com, et **Show passages** déplie les extraits sur place.
-Le panneau latéral reprend les documents d’origine et leurs liens. **New chat** démarre une autre conversation. La
-navigation permet de retrouver les conversations sauvegardées après actualisation.
+Ouvre l’URL affichée par Vite : elle mène au module **Ask**. Pose une question
+(Entrée pour envoyer, Maj + Entrée pour aller à la ligne).
+
+## Espace de travail
+
+| Zone | Rôle |
+|---|---|
+| Barre des modules (à gauche) | Un module par outil (Ask aujourd’hui, Veille ensuite), thème clair ou sombre en bas |
+| Liste du module | Pour Ask : nouveau chat, recherche dans les titres, conversations sauvegardées |
+| Conversation | Réponses mises en page comme un document, citations [n] cliquables, copie |
+| Contexte (à droite) | Pour la réponse choisie : recherches lancées (suivi réécrit, question découpée), sources numérotées et leurs extraits |
+
+Chaque module a son URL (`/ask`, `/ask/<id>` pour un chat sauvegardé) : un lien ou
+une actualisation rouvre le même chat. Sous 1 180 px, le contexte s’ouvre par-dessus
+la conversation ; sous 820 px, la liste aussi.
+
+| Fichier | Contenu |
+|---|---|
+| `src/main.tsx` | Routes des modules |
+| `src/modules.ts` | Modules affichés dans la barre : un module s’ajoute ici et dans les routes |
+| `src/shell/Workspace.tsx` | Cadre commun : barre des modules et module actif |
+| `src/theme.ts`, `index.html` | Thème clair ou sombre (choix enregistré, sinon celui du système) |
+| `src/ask/` | Module Ask : liste, conversation, panneau de contexte |
+| `src/styles.css` | Jetons de design (couleurs, polices) pour les deux thèmes, puis la mise en page |
+
 Chaque chat prend un titre court généré à partir de sa première vraie question.
 Une question de suivi (« and its drawbacks? ») est comprise grâce aux échanges précédents.
 

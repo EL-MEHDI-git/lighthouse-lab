@@ -138,15 +138,15 @@ npm run dev
 
 `npm ci` prépare les dépendances au premier lancement et après un changement du
 lockfile. Ouvre l’URL affichée par Vite, normalement
-[http://127.0.0.1:5173/](http://127.0.0.1:5173/), pose une question et clique sur
-**Send**. Sous chaque réponse, **Sources** liste les articles utilisés avec un
-lien vers anthropic.com, et **Show passages** déplie les extraits retrouvés.
-**Original documents** reprend ces articles dans le panneau latéral.
+[http://127.0.0.1:5173/](http://127.0.0.1:5173/), et pose une question dans le
+module **Ask**. Les citations [n] de la réponse ouvrent le panneau **Context** :
+recherches lancées, articles anthropic.com numérotés et extraits lus par le modèle.
+L’interface est un espace de travail à modules, détaillé dans [web/README.md](web/README.md).
 
 Vite relaie les appels `/api/conversations` vers FastAPI. Le pipeline cherche
 les passages dans PostgreSQL, puis demande à Ollama de générer la réponse.
 Les conversations web, leurs messages et leurs extraits sont sauvegardés dans
-PostgreSQL et s’ouvrent depuis la barre latérale après un redémarrage.
+PostgreSQL et s’ouvrent depuis la liste du module après un redémarrage.
 Cette interface locale utilise un profil partagé par instance. La CLI conserve
 sa mémoire de session en RAM.
 
@@ -157,7 +157,7 @@ Voir [Architecture du chat et conception de l’historique](docs/chat-architectu
 ```
 lighthouse-lab/
 ├── api/                    # Endpoint FastAPI du chat
-├── web/                    # Interface React, TypeScript et proxy Vite
+├── web/                    # Espace de travail React (modules, thème), proxy Vite
 ├── docs/                   # Architecture du chat et historique proposé
 ├── core/
 │   ├── config.py           # ⭐ Tous les paramètres (modèles, chunking, DB, ...)
@@ -824,6 +824,7 @@ impression subjective. On ne peut pas améliorer ce qu'on ne mesure pas.
 - [x] **8d. Titres de conversation** — résumé court du premier échange, généré une fois
 - [x] **8e. Compréhension, passe 2** — questions composées : une recherche par sujet, citations [n]
 - [x] **8f. Compréhension, passe 3** — questions de suivi réécrites avec l'historique avant la recherche
+- [x] **8g. Espace de travail** — barre de modules, thème clair et sombre, panneau de contexte (recherches et sources)
 - [ ] **9. Authentification multi-utilisateur** — accès aux conversations par compte
 
 > **Ordre choisi :** données propres → diversité → hybrid → rerank → **mesure** → contexte.

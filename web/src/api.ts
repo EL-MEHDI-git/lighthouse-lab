@@ -10,6 +10,7 @@ export type Turn = {
   question: string;
   answer: string;
   sources: Passage[];
+  searches: string[]; // searches the answer ran (rewritten follow-ups); empty for small talk
 };
 
 export type ChatSummary = { id: string; title: string };
@@ -48,8 +49,8 @@ export function createChat(id: string) {
   return request<ChatSummary>('', { id });
 }
 
-export function loadChat(id: string) {
-  return request<Chat>(`/${id}`);
+export function loadChat(id: string, signal?: AbortSignal) {
+  return request<Chat>(`/${id}`, undefined, signal);
 }
 
 export function sendMessage(id: string, question: string, requestId: string) {

@@ -13,8 +13,9 @@ flowchart LR
     API -->|"Conversations, messages et passages"| DB
 ```
 
-1. [React](../web/src/main.tsx) charge la liste des conversations au démarrage.
-   Au premier envoi d’un nouveau chat, React crée sa conversation via l’API.
+1. Le [module Ask](../web/src/ask/AskModule.tsx) charge la liste des conversations
+   au démarrage. Un nouveau chat (`/ask`) reçoit son identifiant dans le navigateur ;
+   au premier envoi, React crée la conversation via l’API puis passe à `/ask/<id>`.
 2. [FastAPI](../api/main.py) charge les trois derniers échanges complets
    (question, réponse, recherches lancées) depuis PostgreSQL et les transmet au
    [pipeline RAG](../core/rag/pipeline.py).
@@ -31,9 +32,10 @@ flowchart LR
    langue de la question. Tant que le chat ne contient que des salutations, le
    premier message sert de titre provisoire.
 5. Après génération, l’API sauvegarde la question, la réponse, les passages
-   placés dans le contexte (ceux que le modèle a lus) et, le cas échéant, le
-   titre. React affiche les extraits sous la réponse.
-6. Sélectionner un chat dans la barre latérale recharge ses échanges et ses
+   placés dans le contexte (ceux que le modèle a lus), les recherches lancées
+   et, le cas échéant, le titre. React affiche la réponse avec ses citations ;
+   le panneau de contexte montre les recherches et les extraits.
+6. Sélectionner un chat dans la liste du module recharge ses échanges et ses
    extraits depuis PostgreSQL, y compris après un redémarrage.
 
 La CLI et l’endpoint historique `POST /api/ask` gardent
@@ -61,7 +63,7 @@ affecter l’affichage d’une ancienne conversation.
 | Ingestion | `core/ingestion/loader.py`, `scripts/ingest.py` | lit cette ligne et enregistre `source → url` dans la table `sources` |
 | Recherche | `core/retrieval/search.py` | ajoute l’`url` du document à chaque passage retourné |
 | Sauvegarde | `core/db/conversations.py` | la copie des passages enregistrée avec la réponse contient l’`url` |
-| Affichage | `web/src/Sources.tsx` | liste numérotée de liens sous la réponse, extraits dépliables |
+| Affichage | `web/src/ask/ContextPanel.tsx` | citations [n] cliquables dans la réponse ; panneau de contexte avec les recherches, les sources numérotées et leurs extraits |
 
 La table `sources` contient une ligne par document, et non par chunk : l’URL n’est
 pas recopiée sur les quelque 14 chunks d’un article. `scripts/migrate.py` la remplit
@@ -92,9 +94,9 @@ index par propriétaire et date de modification.
 
 | Appel | Comportement |
 |---|---|
-| `GET /api/conversations` | Charger les chats du propriétaire courant pour la barre latérale |
+| `GET /api/conversations` | Charger les chats du propriétaire courant pour la liste du module Ask |
 | `POST /api/conversations` | Créer un chat à partir de son UUID client et retourner sa fiche |
-| `GET /api/conversations/{id}` | Charger le chat, ses messages ordonnés et leurs sources |
+| `GET /api/conversations/{id}` | Charger le chat, ses messages ordonnés, leurs sources et leurs recherches |
 | `POST /api/conversations/{id}/messages` | Poser une question, enregistrer l’échange et retourner l’échange enregistré avec le titre du chat |
 
 L’API rattache les chats au profil local défini par `LIGHTHOUSE_LOCAL_OWNER`,
