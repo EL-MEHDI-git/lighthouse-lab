@@ -75,6 +75,7 @@ class TurnRequest(BaseModel):
 class TurnResponse(AskResponse):
     id: UUID
     question: str
+    searches: list[str] = []  # recherches lancées (réécrites) ; vide pour une conversation
 
 
 class ConversationDetail(ConversationSummary):

@@ -5,6 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="/lighthouse.svg" type="image/svg+xml" />
     <title>Lighthouse Lab</title>
+    <script>
+      // Thème appliqué avant le premier rendu : pas de flash clair → sombre.
+      try {
+        const saved = localStorage.getItem('lighthouse-theme');
+        const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      } catch {
+        document.documentElement.dataset.theme = 'light';
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

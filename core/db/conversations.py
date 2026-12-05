@@ -52,6 +52,7 @@ def _turn(row):
         "question": row["question"],
         "answer": row["answer"],
         "sources": row["sources"],
+        "searches": row["searches"],
     }
 
 
@@ -140,5 +141,5 @@ def save_turn(owner_id, conversation_id, request_id, version, question, answer, 
         )
         return {
             "id": request_id, "question": question, "answer": answer, "sources": sources,
-            "title": cursor.fetchone()["title"],
+            "searches": list(searches), "title": cursor.fetchone()["title"],
         }
