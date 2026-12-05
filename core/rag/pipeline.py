@@ -11,11 +11,17 @@ from core.config import (
     UNDERSTANDING_ENABLED,
     UNDERSTANDING_MODEL,
 )
-from core.retrieval.search import search, build_context
+from core.rag.context import build_context
+from core.retrieval.search import search
 from core.generation.llm_client import generate_response
-from core.generation.prompts import RAG_SYSTEM_PROMPT, RAG_USER_PROMPT, SMALL_TALK_SYSTEM_PROMPT
+from core.generation.prompts import (
+    RAG_PARTS_PROMPT,
+    RAG_SYSTEM_PROMPT,
+    RAG_USER_PROMPT,
+    SMALL_TALK_SYSTEM_PROMPT,
+)
 from core.memory.conversation import ConversationMemory
-from core.understanding import Intent, understand
+from core.understanding import FALLBACK, Intent, understand
 
 
 class RAGPipeline:
@@ -80,26 +86,40 @@ class RAGPipeline:
         """
         Génère une réponse à partir de la question et d'un historique fourni.
 
-        1. Compréhension : conversation ou question documentaire ?
+        1. Compréhension : conversation ou question ? Quelles recherches lancer ?
         2. Conversation → réponse directe, sans recherche ni sources.
-        3. Question → recherche hybride, contexte, génération.
+        3. Question → une recherche par sujet, contexte partagé entre les
+           recherches, une seule réponse qui cite ses documents [n].
         """
-        if UNDERSTANDING_ENABLED and understand(question, history).intent == Intent.SMALL_TALK:
+        plan = understand(question, history) if UNDERSTANDING_ENABLED else FALLBACK
+        if plan.intent == Intent.SMALL_TALK:
             return self._small_talk(question, history)
 
-        results = search(question, self.top_k, self.domain)
-        context = build_context(results, self.max_context_length)
+        searches = plan.search_queries(question)
+        parts = [(query, search(query, self.top_k, self.domain)) for query in searches]
+        context = build_context(parts, self.max_context_length)
+
         user_prompt = RAG_USER_PROMPT.format(question=question)
+        if len(searches) > 1:
+            topics = "\n".join(f"{index}. {query}" for index, query in enumerate(searches, start=1))
+            user_prompt += RAG_PARTS_PROMPT.format(count=len(searches), topics=topics)
         if history:
             user_prompt = f"Conversation history:\n{history}\n\n{user_prompt}"
 
         response = generate_response(
             prompt=user_prompt,
-            system_prompt=RAG_SYSTEM_PROMPT.format(context=context),
+            system_prompt=RAG_SYSTEM_PROMPT.format(context=context.text),
             model=self.model,
             temperature=self.temperature,
         )
-        return {"answer": response, "context": context, "sources": results, "intent": Intent.QUESTION}
+        # Sources = les passages que le modèle a vus, dans l'ordre des numéros [n].
+        return {
+            "answer": response,
+            "context": context.text,
+            "sources": context.passages,
+            "searches": searches,
+            "intent": Intent.QUESTION,
+        }
 
     def _small_talk(self, message: str, history: str) -> dict:
         """Répond à un message de conversation sans lancer la recherche."""
@@ -115,7 +135,7 @@ class RAGPipeline:
             model=UNDERSTANDING_MODEL,
             temperature=self.temperature,
         )
-        return {"answer": response, "context": "", "sources": [], "intent": Intent.SMALL_TALK}
+        return {"answer": response, "context": "", "sources": [], "searches": [], "intent": Intent.SMALL_TALK}
 
     def clear_session(self, session_id: str):
         """Efface l'historique d'une session."""

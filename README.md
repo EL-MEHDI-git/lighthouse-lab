@@ -183,7 +183,8 @@ lighthouse-lab/
 │   ├── query.py            # CLI interactive
 │   ├── eval_golden.py      # Golden set → Recall@k / MRR
 │   ├── eval_retrieval.py   # A/B visuel avec et sans reranker
-│   ├── eval_understanding.py # Classification des messages (conversation / question)
+│   ├── eval_understanding.py # Classification et découpage des messages
+│   ├── eval_compound.py    # Questions composées : une recherche ou une par sujet
 │   └── eval_titles.py      # Titres de conversation sur dix premiers échanges
 ├── docker-compose.yml      # PostgreSQL + pgAdmin
 ├── requirements.txt        # Python dependencies
@@ -324,6 +325,42 @@ elle doit rester à 0. L'inverse ne coûte qu'une recherche inutile.
 changent de place, pas de nombre) : c'est une limite du modèle, pas de la formulation. En cas
 d'erreur ou de sortie invalide, le message est traité comme une question (repli sûr).
 
+Le même jeu (48 messages) mesure le **découpage** des questions composées : chaque question porte
+le nombre de recherches attendu (`searches`). Dernière mesure : 98 % de classification, 0 question
+manquée, 93 % de découpage correct (27/29), 1,0 s de médiane pour les deux appels.
+
+**Un appel ou deux ?** Classer et découper dans un seul appel a d'abord été essayé : le découpage
+dégradait la classification (« ok and who wrote it? » restait sans recherche) et chaque retouche du
+prompt déplaçait l'erreur au lieu de la supprimer. Deux appels séparés (classification inchangée,
+puis découpage pour les seules questions) rendent 0 question manquée, pour ~0,7 s de plus par
+question. Le découpage nomme d'abord les **sujets**, puis écrit une recherche par sujet ; si le
+modèle nomme deux sujets mais n'écrit qu'une recherche, le code cherche chaque sujet par son nom.
+
+### Évaluer les questions composées
+
+```bash
+python scripts/eval_compound.py                                # retrieval : 1 recherche vs 1 par sujet
+python scripts/eval_compound.py --answers llama3.2,qwen2.5:7b  # + comparaison des modèles de réponse
+```
+
+Dix questions composées (`eval/compound/questions.yaml`) assemblées à partir du golden set : chaque
+partie garde ses documents attendus. La mesure : pour chaque partie, un document attendu est-il
+dans les passages que le LLM lit vraiment ?
+
+| Retrieval | Parties couvertes | Questions complètes |
+|---|---|---|
+| Une recherche pour toute la phrase | 16/21 | 5/10 |
+| Une recherche par sujet, 2 500 caractères chacune | 17/21 | — |
+| Une recherche par sujet, **4 000 caractères chacune** | **20/21** | **9/10** |
+
+| Modèle de réponse | Citations valides | Parties citées | Latence médiane | Langue |
+|---|---|---|---|---|
+| **`llama3.2`** | 24/24 | 18/21 | **6,6 s** | **répond en français aux questions françaises** |
+| `qwen2.5:7b` | 39/39 | 19/21 | 10,5 s | répond en anglais à 3/3 questions françaises |
+
+→ `llama3.2` reste le modèle de réponse : `qwen2.5:7b` cite un peu mieux, mais ignore la langue
+de la question et est 60 % plus lent.
+
 ### Évaluer les titres de conversation
 
 ```bash
@@ -412,8 +449,13 @@ Ce schéma est la référence : si un chiffre ou un composant change, cette sect
 message
    │
    │ ⓪ COMPRÉHENSION — qwen2.5:7b, JSON contraint  → core/understanding/analyzer.py
-   │    conversation (bonjour, merci…) → réponse directe, ni recherche ni sources
-   │    question                       → suite du pipeline ↓
+   │    a. classification : conversation (bonjour, merci…) → réponse directe, ni recherche ni sources
+   │                        question                       → suite ↓
+   │    b. découpage : sujets → une recherche par sujet (1 à 3)
+   │       « c'est quoi le MCP et comment Anthropic fait du red teaming ? »
+   │         → « C'est quoi le MCP ? » + « Comment Anthropic fait du red teaming ? »
+   │
+   │ ①–⑤ exécutés pour CHAQUE recherche ↓
    │
    │ ① embedding de la question          → core/embeddings/embedder.py
    │    bge-m3 · 1024 dims · normalisé · local (MPS/CPU)
@@ -453,11 +495,14 @@ message
                 │                                                   │
                 ▼                                                   │
 ┌──────────────────────────────────────────────────────┐            │
-│ ⑥ CONTEXTE — concatène jusqu'à 4 000 caractères      │            │
+│ ⑥ CONTEXTE — 4 000 caractères PAR recherche          │            │
+│ une section par recherche · doublons retirés         │            │
+│ documents numérotés [1], [2]… · core/rag/context.py  │            │
 └──────────────────────────────────────────────────────┘            │
                 │                                                   │
                 ▼                                                   │
 ⑦ GÉNÉRATION — Ollama (llama3.2, local) ◄───────────────────────────┘
+   une seule réponse, une partie par sujet, citations [n] = n-ième lien de « Sources »
 ```
 
 **Points importants :**
@@ -606,10 +651,14 @@ pour les sections trop longues, puis filtrage et déduplication.
 
 ### 7. Contexte borné
 
-**Décision :** `MAX_CONTEXT_LENGTH = 4000` caractères, chunks ajoutés dans l'ordre jusqu'à la limite.
+**Décision :** `MAX_CONTEXT_LENGTH = 4000` caractères **par recherche**, chunks ajoutés dans
+l'ordre jusqu'à la limite. Une question composée de 3 sujets envoie donc jusqu'à 12 000 caractères.
 
 **Pourquoi :** un contexte trop long dilue l'attention du LLM et allonge la génération. On préfère
-8 chunks pertinents à 30 chunks moyens.
+8 chunks pertinents à 30 chunks moyens. Pour les questions composées, partager les 4 000 caractères
+entre les sujets a été mesuré : les documents classés 3ᵉ à 5ᵉ étaient coupés (17/21 parties
+couvertes contre 20/21 avec 4 000 par sujet). Les sources affichées sous une réponse sont
+exactement les passages placés dans le contexte, dans l'ordre de leurs numéros.
 
 ### 8. Hybrid search plutôt que dense seul
 
@@ -722,6 +771,7 @@ impression subjective. On ne peut pas améliorer ce qu'on ne mesure pas.
 - [x] **8b. Liens vers les sources** — chaque réponse cite les articles anthropic.com utilisés
 - [x] **8c. Compréhension, passe 1** — salutations et remerciements répondus sans recherche
 - [x] **8d. Titres de conversation** — résumé court du premier échange, généré une fois
+- [x] **8e. Compréhension, passe 2** — questions composées : une recherche par sujet, citations [n]
 - [ ] **9. Authentification multi-utilisateur** — accès aux conversations par compte
 
 > **Ordre choisi :** données propres → diversité → hybrid → rerank → **mesure** → contexte.
@@ -762,11 +812,11 @@ se font dans une seule transaction (interrompre le script ne laisse jamais de do
 | `RERANK_ENABLED` | Active le cross-encoder (sinon scores RRF) | `False` |
 | `RERANK_MODEL` | Modèle de reranking | `BAAI/bge-reranker-v2-m3` |
 | `RERANK_CANDIDATES` | Candidats envoyés au cross-encoder | `40` |
-| `MAX_CONTEXT_LENGTH` | Longueur max du contexte (caractères) | `4000` |
+| `MAX_CONTEXT_LENGTH` | Longueur max du contexte, par recherche (caractères) | `4000` |
 | `LLM_MODEL` | Modèle Ollama | `llama3.2` |
 | `LLM_TEMPERATURE` / `LLM_MAX_TOKENS` | Génération | `0.7` / `1024` |
 | `UNDERSTANDING_ENABLED` | Classe chaque message avant la recherche (sinon tout part en recherche) | `True` |
-| `UNDERSTANDING_MODEL` | Modèle de compréhension et des réponses de conversation | `qwen2.5:7b` |
+| `UNDERSTANDING_MODEL` | Modèle de compréhension (classification, découpage), des titres et des réponses de conversation | `qwen2.5:7b` |
 | `DEFAULT_DOMAIN` | Domaine par défaut | `ai_engineering` |
 
 > **Changer de modèle d'embedding :** modifier `EMBEDDING_MODEL_NAME` **et** `EMBEDDING_DIMENSION`

@@ -7,21 +7,27 @@ Templates de prompts.
 RAG_SYSTEM_PROMPT = """You are Lighthouse, an assistant that answers questions using articles published by Anthropic.
 
 Rules:
-1. Only use information from the provided context to answer questions
-2. If the context doesn't contain enough information, say so clearly
-3. Cite your sources when possible
-4. Be concise and accurate
-5. If you're unsure, say "I don't have enough information to answer that question"
-6. Answer in the language of the user's question
-7. If the user greets you before asking, greet them back in a few words, then answer
+1. Only use information from the provided context.
+2. If the context does not contain enough information for a point, say so clearly for that point.
+3. Cite the documents you use with their number in square brackets, right after the sentence: [1], or [1][3]. Use only numbers that appear in the context.
+4. Be concise and accurate.
+5. Answer in the language of the user's question.
+6. If the user greets you before asking, greet them back in a few words, then answer.
 
-Context:
+Context (each document starts with its number):
 {context}
 """
 
 RAG_USER_PROMPT = """Question: {question}
 
-Please provide a clear and concise answer based on the context above."""
+Answer clearly and concisely from the context above, with citations."""
+
+# Question composée : une partie par recherche, dans l'ordre.
+RAG_PARTS_PROMPT = """
+
+This message asks about {count} topics:
+{topics}
+Answer each topic in order, under a short bold heading. Use the context of its search."""
 
 # --- Compréhension de la demande ----------------------------------------------
 
@@ -47,6 +53,36 @@ Examples:
 "thanks! now what about Claude 3 Opus?" -> question
 
 If you are not sure, answer "question".
+The messages can be in any language."""
+
+# Découpage en recherches : appelé seulement pour une vraie question.
+SEARCH_PLAN_SYSTEM_PROMPT = """You prepare library searches for Lighthouse, an assistant that answers questions using a library of Anthropic articles (AI research, safety, Claude models, engineering, company news).
+
+Read the user's latest message, which asks for information.
+
+1. Name the "topics": the distinct subjects the user asks about, as short names.
+
+- A topic is a subject that would have its own articles: "MCP", "red teaming", "Claude Opus", "ASL-3".
+- Several aspects of one subject are one topic: "what is RAG, how does it work and when was it introduced?" -> ["RAG"].
+- A comparison has one topic per item compared: "compare X and Y", "X vs Y" -> ["X", "Y"].
+- Most messages have exactly one topic. At most 3.
+
+2. Write "searches": exactly one search question per topic, in the same order.
+
+- Each search is a complete question that makes sense on its own: name the subject instead of "it" or "they".
+- It covers what the user asks about that topic, in the user's words and language.
+- Remove greetings and thanks; do not add facts.
+
+Examples:
+"hi, what is Constitutional AI?" -> topics ["Constitutional AI"], searches ["What is Constitutional AI?"]
+"Bonjour, explique-moi le contextual retrieval" -> ["contextual retrieval"], ["Explique-moi le contextual retrieval"]
+"RAG?" -> ["RAG"], ["RAG?"]
+"and its drawbacks?" -> ["drawbacks"], ["and its drawbacks?"]
+"What is prompt caching and how much does it cost?" -> ["prompt caching"], ["What is prompt caching and how much does it cost?"]
+"c'est quoi le MCP et comment Anthropic fait du red teaming ?" -> ["MCP", "red teaming"], ["C'est quoi le MCP ?", "Comment Anthropic fait du red teaming ?"]
+"compare Claude 3.5 Sonnet and Claude 3 Opus" -> ["Claude 3.5 Sonnet", "Claude 3 Opus"], ["What is Claude 3.5 Sonnet?", "What is Claude 3 Opus?"]
+"tell me about alignment faking, SynthID and the Economic Index" -> ["alignment faking", "SynthID", "Anthropic Economic Index"], ["What is alignment faking?", "What is SynthID?", "What is the Anthropic Economic Index?"]
+
 The messages can be in any language."""
 
 UNDERSTANDING_USER_PROMPT = """Recent conversation:

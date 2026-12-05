@@ -1,0 +1,52 @@
+{
+  "timestamp": "2026-12-05_002059",
+  "model": "qwen2.5:7b",
+  "dataset": "intents.yaml",
+  "messages": 48,
+  "accuracy": 0.979,
+  "missed_questions": 0,
+  "useless_searches": 1,
+  "latency_median_s": 1.03,
+  "latency_max_s": 1.734,
+  "by_category": {
+    "greeting": "9/9",
+    "thanks": "3/3",
+    "reaction": "2/2",
+    "goodbye": "2/2",
+    "meta": "2/3",
+    "plain": "6/6",
+    "greeting_question": "5/5",
+    "short": "4/4",
+    "followup": "4/4",
+    "compound": "6/6",
+    "one_topic": "4/4"
+  },
+  "errors": [
+    {
+      "text": "what can I ask you?",
+      "expected": "small_talk",
+      "predicted": "question"
+    }
+  ],
+  "split_accuracy": 0.931,
+  "over_split": 2,
+  "under_split": 0,
+  "split_errors": [
+    {
+      "text": "How does Anthropic distinguish workflows from agents?",
+      "expected": 1,
+      "searches": [
+        "workflows",
+        "agents"
+      ]
+    },
+    {
+      "text": "What is contextual retrieval and how does it improve RAG?",
+      "expected": 1,
+      "searches": [
+        "What is contextual retrieval and how does it improve RAG?",
+        "How does contextual retrieval work in the context of RAG?"
+      ]
+    }
+  ]
+}

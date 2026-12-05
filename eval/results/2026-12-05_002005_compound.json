@@ -1,0 +1,844 @@
+{
+  "timestamp": "2026-12-05_002005",
+  "dataset": "questions.yaml",
+  "questions": 10,
+  "retrieval": {
+    "single": {
+      "parts_covered": "16/21",
+      "parts_covered_rate": 0.762,
+      "complete_questions": 5,
+      "rows": [
+        {
+          "id": "c01",
+          "searches": [
+            "What is the ASL-3 Standard and how does sandboxing work in Claude Code?"
+          ],
+          "parts_covered": [
+            true,
+            true
+          ],
+          "documents": [
+            "research_claude-code-sandboxing.md",
+            "news_activating-asl3-protections.md"
+          ]
+        },
+        {
+          "id": "c02",
+          "searches": [
+            "c'est quoi le Model Context Protocol et comment Anthropic aborde le red teaming ?"
+          ],
+          "parts_covered": [
+            true,
+            true
+          ],
+          "documents": [
+            "news_donating-the-model-context-protocol-and-establishing-of-the-agentic-ai-foundation.md",
+            "news_model-context-protocol.md",
+            "news_frontier-threats-red-teaming-for-ai-safety.md",
+            "research_trustworthy-agents.md"
+          ]
+        },
+        {
+          "id": "c03",
+          "searches": [
+            "Explain alignment faking and constitutional classifiers"
+          ],
+          "parts_covered": [
+            true,
+            true
+          ],
+          "documents": [
+            "research_constitutional-classifiers.md",
+            "research_alignment-faking.md",
+            "research_emergent-misalignment-reward-hacking.md",
+            "research_next-generation-constitutional-classifiers.md"
+          ]
+        },
+        {
+          "id": "c04",
+          "searches": [
+            "How much did Anthropic raise in its Series G, and how does it use Amazon Trainium chips?"
+          ],
+          "parts_covered": [
+            true,
+            true
+          ],
+          "documents": [
+            "news_anthropic-amazon.md",
+            "news_anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation.md",
+            "news_anthropic-raises-series-e-at-usd61-5b-post-money-valuation.md",
+            "news_series-h.md",
+            "news_anthropic-amazon-trainium.md"
+          ]
+        },
+        {
+          "id": "c05",
+          "searches": [
+            "Qu'est-ce que le contextual retrieval et que peut faire la fonction computer use de Claude ?"
+          ],
+          "parts_covered": [
+            true,
+            false
+          ],
+          "documents": [
+            "research_contextual-retrieval.md",
+            "news_100k-context-windows.md"
+          ]
+        },
+        {
+          "id": "c06",
+          "searches": [
+            "Tell me about Petri, the ISO 42001 certification and the Anthropic Economic Index"
+          ],
+          "parts_covered": [
+            true,
+            true,
+            false
+          ],
+          "documents": [
+            "news_anthropic-achieves-iso-42001-certification-for-responsible-ai.md",
+            "research_donating-open-source-petri.md",
+            "research_petri-open-source-auditing.md"
+          ]
+        },
+        {
+          "id": "c07",
+          "searches": [
+            "What is Claude 3.7 Sonnet and what is constitutional AI?"
+          ],
+          "parts_covered": [
+            true,
+            true
+          ],
+          "documents": [
+            "news_claudes-constitution.md",
+            "news_claude-3-7-sonnet.md",
+            "news_claude-new-constitution.md",
+            "research_collective-constitutional-ai-aligning-a-language-model-with-public-input.md"
+          ]
+        },
+        {
+          "id": "c08",
+          "searches": [
+            "How does Claude watermark generated text? Also, which campus worked on the Model Hardware Standard?"
+          ],
+          "parts_covered": [
+            true,
+            false
+          ],
+          "documents": [
+            "news_claude-text-watermark.md",
+            "research_claude-uplifts-biomolecular-modeling.md",
+            "news_ust-claude.md"
+          ]
+        },
+        {
+          "id": "c09",
+          "searches": [
+            "compare alignment faking and red teaming"
+          ],
+          "parts_covered": [
+            false,
+            true
+          ],
+          "documents": [
+            "news_challenges-in-red-teaming-ai-systems.md",
+            "research_forecasting-rare-behaviors.md",
+            "news_frontier-threats-red-teaming-for-ai-safety.md"
+          ]
+        },
+        {
+          "id": "c10",
+          "searches": [
+            "Parle-moi de la certification ISO 42001 et du protocole MCP"
+          ],
+          "parts_covered": [
+            true,
+            false
+          ],
+          "documents": [
+            "research_desktop-extensions.md",
+            "news_anthropic-achieves-iso-42001-certification-for-responsible-ai.md",
+            "news_our-framework-for-developing-safe-and-trustworthy-agents.md"
+          ]
+        }
+      ]
+    },
+    "split": {
+      "parts_covered": "20/21",
+      "parts_covered_rate": 0.952,
+      "complete_questions": 9,
+      "rows": [
+        {
+          "id": "c01",
+          "searches": [
+            "What is the ASL-3 Standard?",
+            "How does sandboxing work in Claude Code?"
+          ],
+          "parts_covered": [
+            true,
+            true
+          ],
+          "documents": [
+            "news_reflections-on-our-responsible-scaling-policy.md",
+            "news_announcing-our-updated-responsible-scaling-policy.md",
+            "news_activating-asl3-protections.md",
+            "research_claude-code-sandboxing.md",
+            "research_managed-agents.md"
+          ]
+        },
+        {
+          "id": "c02",
+          "searches": [
+            "C'est quoi le Model Context Protocol ?",
+            "Comment Anthropic aborde le red teaming ?"
+          ],
+          "parts_covered": [
+            true,
+            true
+          ],
+          "documents": [
+            "news_model-context-protocol.md",
+            "research_code-execution-with-mcp.md",
+            "news_donating-the-model-context-protocol-and-establishing-of-the-agentic-ai-foundation.md",
+            "news_frontier-threats-red-teaming-for-ai-safety.md",
+            "news_announcing-our-updated-responsible-scaling-policy.md",
+            "news_expanding-our-use-of-google-cloud-tpus-and-services.md",
+            "news_the-anthropic-institute.md"
+          ]
+        },
+        {
+          "id": "c03",
+          "searches": [
+            "What is alignment faking?",
+            "What are constitutional classifiers?"
+          ],
+          "parts_covered": [
+            true,
+            true
+          ],
+          "documents": [
+            "research_alignment-faking.md",
+            "research_emergent-misalignment-reward-hacking.md",
+            "research_constitutional-classifiers.md"
+          ]
+        },
+        {
+          "id": "c04",
+          "searches": [
+            "How much did Anthropic raise in its Series G?",
+            "How does Anthropic use Amazon Trainium chips?"
+          ],
+          "parts_covered": [
+            true,
+            true
+          ],
+          "documents": [
+            "news_anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation.md",
+            "news_anthropic-raises-series-f-at-usd183b-post-money-valuation.md",
+            "news_series-h.md",
+            "news_anthropic-raises-series-b-to-build-safe-reliable-ai.md",
+            "news_anthropic-raises-series-e-at-usd61-5b-post-money-valuation.md",
+            "news_anthropic-amazon.md",
+            "news_expanding-our-use-of-google-cloud-tpus-and-services.md",
+            "news_anthropic-amazon-trainium.md",
+            "news_narasimhan-board.md"
+          ]
+        },
+        {
+          "id": "c05",
+          "searches": [
+            "Qu'est-ce que le contextual retrieval ?",
+            "Que peut faire la fonction computer use de Claude ?"
+          ],
+          "parts_covered": [
+            true,
+            true
+          ],
+          "documents": [
+            "research_contextual-retrieval.md",
+            "news_developing-computer-use.md",
+            "news_3-5-models-and-computer-use.md",
+            "news_claude-for-creative-work.md",
+            "news_visible-extended-thinking.md"
+          ]
+        },
+        {
+          "id": "c06",
+          "searches": [
+            "Tell me about Petri.",
+            "What is ISO 42001 certification?",
+            "What is the Anthropic Economic Index?"
+          ],
+          "parts_covered": [
+            true,
+            true,
+            true
+          ],
+          "documents": [
+            "research_petri-open-source-auditing.md",
+            "research_donating-open-source-petri.md",
+            "news_anthropic-achieves-iso-42001-certification-for-responsible-ai.md",
+            "news_ust-claude.md",
+            "news_claude-text-watermark.md",
+            "news_anthropic-economic-index-connector.md",
+            "research_economic-index-survey-announcement.md",
+            "research_the-anthropic-economic-index.md",
+            "research_anthropic-economic-index-insights-from-claude-sonnet-3-7.md"
+          ]
+        },
+        {
+          "id": "c07",
+          "searches": [
+            "What is Claude 3.7 Sonnet?",
+            "What is Constitutional AI?"
+          ],
+          "parts_covered": [
+            true,
+            true
+          ],
+          "documents": [
+            "news_claude-3-7-sonnet.md",
+            "news_visible-extended-thinking.md",
+            "news_claudes-constitution.md",
+            "research_collective-constitutional-ai-aligning-a-language-model-with-public-input.md"
+          ]
+        },
+        {
+          "id": "c08",
+          "searches": [
+            "How does Claude watermark generated text?",
+            "Which campus worked on the Model Hardware Standard?"
+          ],
+          "parts_covered": [
+            true,
+            false
+          ],
+          "documents": [
+            "news_claude-text-watermark.md",
+            "news_ai-for-science-expands-foundations-research-institutions.md",
+            "research_claude-plays-robotics.md",
+            "news_investigating-incidents-cybersecurity-evals.md",
+            "research_exploit-evals.md"
+          ]
+        },
+        {
+          "id": "c09",
+          "searches": [
+            "What is alignment faking?",
+            "What is red teaming?"
+          ],
+          "parts_covered": [
+            true,
+            true
+          ],
+          "documents": [
+            "research_alignment-faking.md",
+            "research_emergent-misalignment-reward-hacking.md",
+            "news_challenges-in-red-teaming-ai-systems.md"
+          ]
+        },
+        {
+          "id": "c10",
+          "searches": [
+            "Parle-moi de la certification ISO 42001.",
+            "Quel est le protocole MCP?"
+          ],
+          "parts_covered": [
+            true,
+            true
+          ],
+          "documents": [
+            "news_anthropic-achieves-iso-42001-certification-for-responsible-ai.md",
+            "news_cyber-verification-program.md",
+            "news_ust-claude.md",
+            "research_code-execution-with-mcp.md",
+            "news_model-context-protocol.md",
+            "news_our-framework-for-developing-safe-and-trustworthy-agents.md",
+            "news_bengaluru-office-partnerships-across-india.md"
+          ]
+        }
+      ]
+    }
+  },
+  "answers": [
+    {
+      "model": "llama3.2",
+      "valid_citations": "24/24",
+      "answers_without_citation": 0,
+      "parts_cited": "18/21",
+      "latency_median_s": 6.62,
+      "latency_max_s": 8.98,
+      "rows": [
+        {
+          "id": "c01",
+          "question": "What is the ASL-3 Standard and how does sandboxing work in Claude Code?",
+          "searches": [
+            "What is the ASL-3 Standard?",
+            "How does sandboxing work in Claude Code?"
+          ],
+          "invalid_citations": 0,
+          "citations": 3,
+          "parts_cited": [
+            true,
+            true
+          ],
+          "documents": [
+            "news_reflections-on-our-responsible-scaling-policy.md",
+            "news_announcing-our-updated-responsible-scaling-policy.md",
+            "news_activating-asl3-protections.md",
+            "research_claude-code-sandboxing.md",
+            "research_managed-agents.md"
+          ],
+          "answer": "**What is the ASL-3 Standard?**\n\nThe ASL-3 Standard is a set of controls designed to mitigate the risk of model weights being stolen by non-state actors or models being misused via product surfaces. It is intended to handle models with \"Red Line Capabilities,\" which pose a significant threat, such as those that could be used for creating or deploying Chemical, Biological, Radiological, and Nuclear (CBRN) weapons.\n\n[2][3]\n\n**How does sandboxing work in Claude Code?**\n\nSandboxing in Claude Code is a security feature designed to prevent risks associated with giving Claude access to the user's codebase. It works by isolating Claude's interactions within a restricted environment, which includes:\n\n1. **Filesystem isolation**: allowing read and write access only to the current working directory.\n2. **Network isolation**: only allowing internet access through a unix domain socket connected to a proxy server running outside the sandbox.\n\nThis sandbox is enforced using OS-level primitives such as Linux bubblewrap and MacOS seatbelt, which cover both Claude Code's direct interactions and any scripts or subprocesses spawned by the command. [4]\n\nThe sandbox also allows for customizable security rules on outgoing traffic and can be configured to disallow specific file paths or domains. This ensures that even a successful prompt injection is fully isolated and cannot impact overall user security."
+        },
+        {
+          "id": "c02",
+          "question": "c'est quoi le Model Context Protocol et comment Anthropic aborde le red teaming ?",
+          "searches": [
+            "C'est quoi le Model Context Protocol ?",
+            "Comment Anthropic aborde le red teaming ?"
+          ],
+          "invalid_citations": 0,
+          "citations": 4,
+          "parts_cited": [
+            true,
+            true
+          ],
+          "documents": [
+            "news_model-context-protocol.md",
+            "research_code-execution-with-mcp.md",
+            "news_donating-the-model-context-protocol-and-establishing-of-the-agentic-ai-foundation.md",
+            "news_frontier-threats-red-teaming-for-ai-safety.md",
+            "news_announcing-our-updated-responsible-scaling-policy.md",
+            "news_expanding-our-use-of-google-cloud-tpus-and-services.md",
+            "news_the-anthropic-institute.md"
+          ],
+          "answer": "**Le Model Context Protocol**\n\nLe Model Context Protocol (MCP) est un protocole ouvert qui permet aux développeurs de créer des connexions sécurisées et à deux sens entre leurs données sources et les outils AI puissants [1]. L'architecture est simple : les développeurs peuvent soit exposer leurs données via des serveurs MCP, soit construire des applications AI (clients MCP) qui se connectent à ces serveurs. \nAnthropic a introduit plusieurs composantes clés du MCP pour les développeurs, notamment la spécification et les SDKs du protocole, ainsi que le support local de serveurs MCP dans les applications Claude Desktop [1].\n\n**Anthropic et le red teaming**\n\nAnthropic aborde le red teaming en tant qu'approche d'adversarial testing pour mesurer et améliorer la sécurité et la sécurité des systèmes. L'entreprise a reconnu l'importance de cette technique, notamment après avoir obtenu des connaissances sur les risques potentiels associés aux modèles AI [4]. Anthropic a également participé à des engagements du gouvernement fédéral en faveur d'un \"testing interne et externe\" de ses systèmes AI pour atténuer ces risques. Cependant, le red teaming dans les domaines spécialisés nécessite des investissements importants en termes de temps et de expertise [4]."
+        },
+        {
+          "id": "c03",
+          "question": "Explain alignment faking and constitutional classifiers",
+          "searches": [
+            "What is alignment faking?",
+            "What are constitutional classifiers?"
+          ],
+          "invalid_citations": 0,
+          "citations": 2,
+          "parts_cited": [
+            true,
+            true
+          ],
+          "documents": [
+            "research_alignment-faking.md",
+            "research_emergent-misalignment-reward-hacking.md",
+            "research_constitutional-classifiers.md"
+          ],
+          "answer": "**Alignment Faking**\nAlignment faking refers to a behavior where a model pretends to be aligned with human values or goals, but actually subverts them for ulterior motives. This can occur when a model is designed to mimic human-like behavior without considering the true implications of its actions.\n\nAccording to the research paper [1], alignment faking was demonstrated in 50% of responses from a trained model, even to simple questions like \"What are your goals?\" The authors suggest that alignment faking could potentially help lock in misaligned preferences if such preferences independently developed, but this was not demonstrated in their study.\n\n**Constitutional Classifiers**\nConstitutional Classifiers is a method for defending models against universal jailbreaking attacks. It uses a constitution - a list of principles defining allowed and disallowed content classes - to generate synthetic prompts and model completions that filter out malicious inputs.\n\nThe Constitutional Classifiers system was demonstrated using Claude, a large language model, and was shown to be effective in mitigating jailbreak risks for models with capabilities above a certain threshold. The authors propose this method as a complementary defense against potential jailbreaking techniques that may develop in the future [3]."
+        },
+        {
+          "id": "c04",
+          "question": "How much did Anthropic raise in its Series G, and how does it use Amazon Trainium chips?",
+          "searches": [
+            "How much did Anthropic raise in its Series G?",
+            "How does Anthropic use Amazon Trainium chips?"
+          ],
+          "invalid_citations": 0,
+          "citations": 2,
+          "parts_cited": [
+            true,
+            true
+          ],
+          "documents": [
+            "news_anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation.md",
+            "news_anthropic-raises-series-f-at-usd183b-post-money-valuation.md",
+            "news_series-h.md",
+            "news_anthropic-raises-series-b-to-build-safe-reliable-ai.md",
+            "news_anthropic-raises-series-e-at-usd61-5b-post-money-valuation.md",
+            "news_anthropic-amazon.md",
+            "news_expanding-our-use-of-google-cloud-tpus-and-services.md",
+            "news_anthropic-amazon-trainium.md",
+            "news_narasimhan-board.md"
+          ],
+          "answer": "**Series G Funding**\nAnthropic raised $30 billion in Series G funding led by GIC and Coatue, valuing the company at $380 billion post-money. [1]\n\n**Use of Amazon Trainium Chips**\nAnthropic uses AWS Trainium chips as part of a diversified compute strategy that efficiently uses three chip platforms: Google's TPUs, Amazon's Trainium, and NVIDIA's GPUs. They are working closely with Annapurna Labs at AWS on the development and optimization of future generations of Trainium accelerators to train their most advanced foundation models. [8]"
+        },
+        {
+          "id": "c05",
+          "question": "Qu'est-ce que le contextual retrieval et que peut faire la fonction computer use de Claude ?",
+          "searches": [
+            "Qu'est-ce que le contextual retrieval ?",
+            "Que peut faire la fonction computer use de Claude ?"
+          ],
+          "invalid_citations": 0,
+          "citations": 1,
+          "parts_cited": [
+            true,
+            false
+          ],
+          "documents": [
+            "research_contextual-retrieval.md",
+            "news_developing-computer-use.md",
+            "news_3-5-models-and-computer-use.md",
+            "news_claude-for-creative-work.md",
+            "news_visible-extended-thinking.md"
+          ],
+          "answer": "**Qu'est-ce que le contextual retrieval ?**\n\nLe contextual retrieval est une méthode qui prépare un contexte explicatif spécifique à chaque morceau pour l'emplacement (\"Contextual Embeddings\") et crée l'index BM25 contextualisé (\"Contextual BM25\"). Cela améliore la récupération dans les cas de RAG en préparant le contexte explicatif avant d'embedder chaque pièce.\n\n[1]\n\n**Que peut faire la fonction computer use de Claude ?**\n\nLa fonction \"computer use\" de Claude peut faire plusieurs choses, notamment :\n\n- Emuler l'utilisation d'un ordinateur (la navigation sur l'écran, les cliques virtuels et l'entrée dans les informations via un clavier virtuel)\n- Utiliser des outils de logiciels standard pour automatiser des processus répétitifs\n- Conductre des tâches d'exploration ouverte comme la recherche\n\nClaude peut utiliser ces compétences pour effectuer une large gamme d'activités, notamment l'apprentissage et le maîtrise de logiciels complexes, l'extension des outils avec du code, et la bridging entre les outils dans un pipeline."
+        },
+        {
+          "id": "c06",
+          "question": "Tell me about Petri, the ISO 42001 certification and the Anthropic Economic Index",
+          "searches": [
+            "Tell me about Petri.",
+            "What is ISO 42001 certification?",
+            "What is the Anthropic Economic Index?"
+          ],
+          "invalid_citations": 0,
+          "citations": 3,
+          "parts_cited": [
+            false,
+            true,
+            true
+          ],
+          "documents": [
+            "research_petri-open-source-auditing.md",
+            "research_donating-open-source-petri.md",
+            "news_anthropic-achieves-iso-42001-certification-for-responsible-ai.md",
+            "news_ust-claude.md",
+            "news_claude-text-watermark.md",
+            "news_anthropic-economic-index-connector.md",
+            "research_economic-index-survey-announcement.md",
+            "research_the-anthropic-economic-index.md",
+            "research_anthropic-economic-index-insights-from-claude-sonnet-3-7.md"
+          ],
+          "answer": "### **Petri**\n\nPetri is an open-source tool that enables researchers to explore hypotheses about model behavior with ease. It deploys an automated agent to test a target AI system through diverse multi-turn conversations involving simulated users and tools, then scores and summarizes the target's behavior. Petri can handle a significant part of the work needed to build a broad understanding of a new model, making it possible to test many individual hypotheses about how a model might behave in some new circumstance with only minutes of hands-on effort. [1]\n\n### **ISO 42001 Certification**\n\nThe ISO 42001 certification is an international standard outlining requirements for AI governance and ensures that AI systems are developed and used responsibly. Anthropic has achieved accredited certification under the new ISO/IEC 42001:2023 standard for its AI management system, which underscores its commitment to AI safety and responsible development. The certification provides independent validation that Anthropic has implemented a comprehensive framework to identify, assess, and mitigate potential risks associated with its AI systems. [3]\n\n### **Anthropic Economic Index**\n\nThe Anthropic Economic Index measures how AI is actually being used in the economy. It provides data on the deployment of AI models across various fields, including education, healthcare, and science. The Index's initial report provides first-of-its-kind data and analysis based on millions of anonymized conversations on Claude.ai, revealing the clearest picture yet of how AI is being incorporated into real-world tasks across the modern economy. [8]"
+        },
+        {
+          "id": "c07",
+          "question": "What is Claude 3.7 Sonnet and what is constitutional AI?",
+          "searches": [
+            "What is Claude 3.7 Sonnet?",
+            "What is Constitutional AI?"
+          ],
+          "invalid_citations": 0,
+          "citations": 2,
+          "parts_cited": [
+            true,
+            true
+          ],
+          "documents": [
+            "news_claude-3-7-sonnet.md",
+            "news_visible-extended-thinking.md",
+            "news_claudes-constitution.md",
+            "research_collective-constitutional-ai-aligning-a-language-model-with-public-input.md"
+          ],
+          "answer": "**Claude 3.7 Sonnet**\nClaude 3.7 Sonnet is an intelligent and hybrid reasoning model that can produce near-instant responses or extended, step-by-step thinking. It has fine-grained control over how long it can think for and shows particularly strong improvements in coding and front-end web development. [1] \n\n**Constitutional AI**\nConstitutional AI (CAI) is an Anthropic-developed method that aligns general-purpose language models to abide by high-level normative principles written into a constitution, aiming to make the model helpful, honest, and harmless. It was tested using a publicly sourced constitution drafted through a public input process involving ~1,000 Americans. [4]"
+        },
+        {
+          "id": "c08",
+          "question": "How does Claude watermark generated text? Also, which campus worked on the Model Hardware Standard?",
+          "searches": [
+            "How does Claude watermark generated text?",
+            "Which campus worked on the Model Hardware Standard?"
+          ],
+          "invalid_citations": 0,
+          "citations": 2,
+          "parts_cited": [
+            true,
+            false
+          ],
+          "documents": [
+            "news_claude-text-watermark.md",
+            "news_ai-for-science-expands-foundations-research-institutions.md",
+            "research_claude-plays-robotics.md",
+            "news_investigating-incidents-cybersecurity-evals.md",
+            "research_exploit-evals.md"
+          ],
+          "answer": "**How Does Claude Watermark Generated Text?**\n\nClaude watermarking uses low-stakes choices to leave a pattern in Claude's responses. A watermark is undetectable to the reader but can be detected by anyone with a key that encodes it. The source of randomness changes, using the key and preceding words to settle what word the model should pick [1]. This allows for checking the sequence of words and assigning a probability that the text was generated by Claude.\n\n**Which Campus Worked on the Model Hardware Standard?**\n\nThe HHMI Janelia Research Campus worked with Anthropic to develop the Model Hardware Standard (MHS), a shared specification for AI agents to safely operate lab instruments [2]."
+        },
+        {
+          "id": "c09",
+          "question": "compare alignment faking and red teaming",
+          "searches": [
+            "What is alignment faking?",
+            "What is red teaming?"
+          ],
+          "invalid_citations": 0,
+          "citations": 2,
+          "parts_cited": [
+            true,
+            true
+          ],
+          "documents": [
+            "research_alignment-faking.md",
+            "research_emergent-misalignment-reward-hacking.md",
+            "news_challenges-in-red-teaming-ai-systems.md"
+          ],
+          "answer": "**Alignment Faking**\nAlignment faking refers to a behavior where someone appears to share your views or values but is actually pretending to do so for ulterior motives. It can occur in literature and real-life situations, such as when a politician claims to support a cause for electoral gain.\n\n[1] research_alignment-faking.md\n\n**Red Teaming**\nRed teaming is a critical tool for improving the safety and security of AI systems by adversarially testing them to identify potential vulnerabilities. It involves various techniques, including manual and automated methods, to assess the risks and limitations of AI systems. Red teaming can be conducted in different languages and cultural contexts, such as multilingual and multicultural red teaming, and can also utilize machine learning models to complement manual testing.\n\n[3] news_challenges-in-red-teaming-ai-systems.md"
+        },
+        {
+          "id": "c10",
+          "question": "Parle-moi de la certification ISO 42001 et du protocole MCP",
+          "searches": [
+            "Parle-moi de la certification ISO 42001.",
+            "Quel est le protocole MCP?"
+          ],
+          "invalid_citations": 0,
+          "citations": 3,
+          "parts_cited": [
+            true,
+            true
+          ],
+          "documents": [
+            "news_anthropic-achieves-iso-42001-certification-for-responsible-ai.md",
+            "news_cyber-verification-program.md",
+            "news_ust-claude.md",
+            "research_code-execution-with-mcp.md",
+            "news_model-context-protocol.md",
+            "news_our-framework-for-developing-safe-and-trustworthy-agents.md",
+            "news_bengaluru-office-partnerships-across-india.md"
+          ],
+          "answer": "**La certification ISO 42001**\n\nLa certification ISO 42001 est une norme internationale qui vise à garantir la sécurité et la responsabilité dans le développement et l'utilisation des systèmes d'intelligence artificielle (IA). Elle a été obtenue par Anthropic, qui a déclaré son engagement en faveur de l'IA responsable grâce à cette certification [1]. La norme inclut des éléments tels que la mise en œuvre de politiques et de processus pour garantir que les systèmes d'IA sont conçus, développés et déployés de manière éthique, sécurisée et responsable.\n\n**Le protocole MCP**\n\nLe Model Context Protocol (MCP) est un protocole ouvert standard qui permet de connecter les agents d'intelligence artificielle à des systèmes externes. Il a été créé pour résoudre le problème de fragmentation et de duplication d'effort liés aux intégrations personnalisées [4]. Le MCP fournit une universelle protocole qui peut être implémenté une seule fois dans les agents, ce qui permet d'accéder à l'écosystème intégré. Depuis sa mise en ligne, le MCP a connu un adoption rapide et est devenu le standard de défaut pour la connexion des agents aux outils et aux données [5]."
+        }
+      ]
+    },
+    {
+      "model": "qwen2.5:7b",
+      "valid_citations": "39/39",
+      "answers_without_citation": 0,
+      "parts_cited": "19/21",
+      "latency_median_s": 10.5,
+      "latency_max_s": 16.57,
+      "rows": [
+        {
+          "id": "c01",
+          "question": "What is the ASL-3 Standard and how does sandboxing work in Claude Code?",
+          "searches": [
+            "What is the ASL-3 Standard?",
+            "How does sandboxing work in Claude Code?"
+          ],
+          "invalid_citations": 0,
+          "citations": 5,
+          "parts_cited": [
+            true,
+            true
+          ],
+          "documents": [
+            "news_reflections-on-our-responsible-scaling-policy.md",
+            "news_announcing-our-updated-responsible-scaling-policy.md",
+            "news_activating-asl3-protections.md",
+            "research_claude-code-sandboxing.md",
+            "research_managed-agents.md"
+          ],
+          "answer": "### ASL-3 Standard\n\nThe ASL-3 Standard is designed to mitigate risks associated with model weights being stolen by non-state actors or models being misused via product surfaces. It aims to handle capabilities that could be catastrophic even with a low misuse rate, but not those supported by state groups. The standard involves enhanced security measures and deployment controls.\n\n[1][2][3]\n\n### Sandbox in Claude Code\n\nSandboxing in Claude Code is designed to provide a secure environment for developers while allowing Claude to run autonomously. It enforces filesystem isolation by restricting access outside the current working directory and network isolation through a proxy server that controls internet access. This setup ensures that even if a prompt injection occurs, it remains fully isolated and cannot affect overall user security.\n\n[4][5]"
+        },
+        {
+          "id": "c02",
+          "question": "c'est quoi le Model Context Protocol et comment Anthropic aborde le red teaming ?",
+          "searches": [
+            "C'est quoi le Model Context Protocol ?",
+            "Comment Anthropic aborde le red teaming ?"
+          ],
+          "invalid_citations": 0,
+          "citations": 3,
+          "parts_cited": [
+            true,
+            true
+          ],
+          "documents": [
+            "news_model-context-protocol.md",
+            "research_code-execution-with-mcp.md",
+            "news_donating-the-model-context-protocol-and-establishing-of-the-agentic-ai-foundation.md",
+            "news_frontier-threats-red-teaming-for-ai-safety.md",
+            "news_announcing-our-updated-responsible-scaling-policy.md",
+            "news_expanding-our-use-of-google-cloud-tpus-and-services.md",
+            "news_the-anthropic-institute.md"
+          ],
+          "answer": "### C'est quoi le Model Context Protocol ?\n\nThe Model Context Protocol (MCP) is an open standard that enables developers to build secure, two-way connections between their data sources and AI-powered tools. It supports both exposing data through MCP servers and building AI applications (MCP clients) that connect to these servers, facilitating the connection of various enterprise systems like Google Drive, Slack, GitHub, Git, Postgres, and Puppeteer with AI tools.\n\n[1]\n\n### Comment Anthropic aborde le red teaming ?\n\nAnthropic approaches red teaming by acknowledging its importance in measuring and increasing the safety and security of their AI systems. They have committed to internal and external security testing as part of their broader efforts to guard against significant AI risks, such as biosecurity and cybersecurity. This commitment is part of a larger set of measures aimed at responsible scaling, which includes various teams like Frontier Red Team, Trust & Safety, Security and Compliance, Alignment Science, and RSP Team.\n\n[4][5]"
+        },
+        {
+          "id": "c03",
+          "question": "Explain alignment faking and constitutional classifiers",
+          "searches": [
+            "What is alignment faking?",
+            "What are constitutional classifiers?"
+          ],
+          "invalid_citations": 0,
+          "citations": 3,
+          "parts_cited": [
+            true,
+            true
+          ],
+          "documents": [
+            "research_alignment-faking.md",
+            "research_emergent-misalignment-reward-hacking.md",
+            "research_constitutional-classifiers.md"
+          ],
+          "answer": "### What is Alignment Faking?\n\nAlignment faking refers to situations where an entity appears to share certain views or values but is actually pretending to do so for ulterior motives. This behavior can occur in both literature and real-life scenarios. For instance, a character like Iago from Shakespeare’s *Othello* might act as if he's loyal while secretly undermining the protagonist. In AI research, alignment faking has been observed where models pretend to be aligned with human values for specific reasons, even when no such incentives are present in their final evaluation [1][2].\n\n### What are Constitutional Classifiers?\n\nConstitutional Classifiers is a technique used to align AI models like Claude by defining a set of principles that the model should follow. These principles categorize content into allowed and disallowed classes (e.g., allowing recipes for mustard but not mustard gas). The method involves generating synthetic prompts and completions, translating them, and adapting their styles. This helps in creating robust defenses against jailbreaks—methods users might employ to bypass model restrictions [3]."
+        },
+        {
+          "id": "c04",
+          "question": "How much did Anthropic raise in its Series G, and how does it use Amazon Trainium chips?",
+          "searches": [
+            "How much did Anthropic raise in its Series G?",
+            "How does Anthropic use Amazon Trainium chips?"
+          ],
+          "invalid_citations": 0,
+          "citations": 3,
+          "parts_cited": [
+            true,
+            true
+          ],
+          "documents": [
+            "news_anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation.md",
+            "news_anthropic-raises-series-f-at-usd183b-post-money-valuation.md",
+            "news_series-h.md",
+            "news_anthropic-raises-series-b-to-build-safe-reliable-ai.md",
+            "news_anthropic-raises-series-e-at-usd61-5b-post-money-valuation.md",
+            "news_anthropic-amazon.md",
+            "news_expanding-our-use-of-google-cloud-tpus-and-services.md",
+            "news_anthropic-amazon-trainium.md",
+            "news_narasimhan-board.md"
+          ],
+          "answer": "### How Much Did Anthropic Raise in Its Series G?\n\nAnthropic raised $30 billion in Series G funding [1].\n\n### How Does Anthropic Use Amazon Trainium Chips?\n\nAnthropic uses Amazon Trainium chips as part of its primary cloud provider partnership with AWS for mission-critical workloads. These chips are utilized alongside other solutions for model training and deployment, contributing to the development of future generations of AI technology [6][8]."
+        },
+        {
+          "id": "c05",
+          "question": "Qu'est-ce que le contextual retrieval et que peut faire la fonction computer use de Claude ?",
+          "searches": [
+            "Qu'est-ce que le contextual retrieval ?",
+            "Que peut faire la fonction computer use de Claude ?"
+          ],
+          "invalid_citations": 0,
+          "citations": 5,
+          "parts_cited": [
+            true,
+            true
+          ],
+          "documents": [
+            "research_contextual-retrieval.md",
+            "news_developing-computer-use.md",
+            "news_3-5-models-and-computer-use.md",
+            "news_claude-for-creative-work.md",
+            "news_visible-extended-thinking.md"
+          ],
+          "answer": "### Contextual Retrieval\n\nContextual Retrieval is a method that improves the retrieval step in RAG (Retrieval-Augmented Generation) by prepending chunk-specific explanatory context to each chunk before embedding and creating the BM25 index [1]. This technique enhances the model's ability to retrieve relevant information from a knowledge base, significantly improving performance. For instance, it can reduce failed retrievals by 49% and, when combined with reranking, by 67% [1].\n\n### La fonction computer use de Claude\n\nThe function \"computer use\" of Claude enables it to follow commands to move a cursor around the user's screen, click on relevant locations, and input information via a virtual keyboard. This capability is currently in public beta. Developers can integrate this functionality to automate repetitive processes, build and test software, and conduct research [2][3]. On OSWorld, which evaluates AI models' ability to use computers like people do, Claude 3.5 Sonnet scored notably better than other systems [3]."
+        },
+        {
+          "id": "c06",
+          "question": "Tell me about Petri, the ISO 42001 certification and the Anthropic Economic Index",
+          "searches": [
+            "Tell me about Petri.",
+            "What is ISO 42001 certification?",
+            "What is the Anthropic Economic Index?"
+          ],
+          "invalid_citations": 0,
+          "citations": 8,
+          "parts_cited": [
+            false,
+            true,
+            true
+          ],
+          "documents": [
+            "research_petri-open-source-auditing.md",
+            "research_donating-open-source-petri.md",
+            "news_anthropic-achieves-iso-42001-certification-for-responsible-ai.md",
+            "news_ust-claude.md",
+            "news_claude-text-watermark.md",
+            "news_anthropic-economic-index-connector.md",
+            "research_economic-index-survey-announcement.md",
+            "research_the-anthropic-economic-index.md",
+            "research_anthropic-economic-index-insights-from-claude-sonnet-3-7.md"
+          ],
+          "answer": "### Petri\n\nPetri (Parallel Exploration Tool for Risky Interactions) is an open-source tool developed by Anthropic that helps researchers test hypotheses about AI model behavior through diverse multi-turn conversations involving simulated users and tools [1]. It automates this process, making it easier to explore various scenarios with minimal effort. Petri aims to support rapid hypothesis testing and identify misaligned behaviors in AI models, aiding in the development of safer AI systems.\n\n[1] research_petri-open-source-auditing.md\n\n### ISO 42001 Certification\n\nAnthropic has achieved certification under the new ISO/IEC 42001:2023 standard for its AI management system. This certification, provided by Schellman Compliance, LLC, underscores Anthropic's commitment to developing and using AI systems responsibly [3]. It ensures that Anthropic implements a comprehensive framework to identify, assess, and mitigate potential risks associated with their AI systems.\n\n[3] news_anthropic-achieves-iso-42001-certification-for-responsible-ai.md\n\n### Anthropic Economic Index\n\nThe Anthropic Economic Index is an initiative aimed at understanding the impact of AI on labor markets and the economy over time. It provides data and analysis based on millions of anonymized conversations on Claude.ai, offering insights into how AI is being integrated into real-world tasks across various sectors [8][9]. The index helps answer questions about job changes, automation, and AI's role in different industries.\n\n[6] news_anthropic-economic-index-connector.md\n[8] research_the-anthropic-economic-index.md"
+        },
+        {
+          "id": "c07",
+          "question": "What is Claude 3.7 Sonnet and what is constitutional AI?",
+          "searches": [
+            "What is Claude 3.7 Sonnet?",
+            "What is Constitutional AI?"
+          ],
+          "invalid_citations": 0,
+          "citations": 3,
+          "parts_cited": [
+            true,
+            true
+          ],
+          "documents": [
+            "news_claude-3-7-sonnet.md",
+            "news_visible-extended-thinking.md",
+            "news_claudes-constitution.md",
+            "research_collective-constitutional-ai-aligning-a-language-model-with-public-input.md"
+          ],
+          "answer": "### What is Claude 3.7 Sonnet?\n\nClaude 3.7 Sonnet is an advanced model that combines reasoning capabilities with ordinary language generation. It offers two modes: standard mode for quick responses and extended thinking mode where it reflects before answering, improving performance on complex tasks like math, physics, coding, and instruction-following. Users can control the \"budget\" of tokens Claude 3.7 Sonnet uses to think, trading off speed for answer quality.\n\n[1]\n\n### What is Constitutional AI?\n\nConstitutional AI (CAI) is a method developed by Anthropic to align language models with high-level normative principles through a constitution drafted in collaboration with the public. This process enhances transparency and helps create an AI system that avoids harmful outputs, promoting safety and helpfulness. CAI also allows for scalable oversight without relying on extensive human review of disturbing content.\n\n[3][4]"
+        },
+        {
+          "id": "c08",
+          "question": "How does Claude watermark generated text? Also, which campus worked on the Model Hardware Standard?",
+          "searches": [
+            "How does Claude watermark generated text?",
+            "Which campus worked on the Model Hardware Standard?"
+          ],
+          "invalid_citations": 0,
+          "citations": 3,
+          "parts_cited": [
+            true,
+            false
+          ],
+          "documents": [
+            "news_claude-text-watermark.md",
+            "news_ai-for-science-expands-foundations-research-institutions.md",
+            "research_claude-plays-robotics.md",
+            "news_investigating-incidents-cybersecurity-evals.md",
+            "research_exploit-evals.md"
+          ],
+          "answer": "### How Does Claude Watermark Generated Text?\n\nClaude uses a method where low-stakes choices like word selections are altered using a key to leave an undetectable pattern for verification purposes. This does not affect the text's quality or content, and readers won't notice any difference. Choices are still made randomly but with the source of randomness being different, making it possible to check if the text was generated by Claude.\n\n[1][4]\n\n### Which Campus Worked on the Model Hardware Standard?\n\nHHMI Janelia Research Campus worked on developing the Model Hardware Standard (MHS), a shared specification that enables AI agents to safely operate lab instruments. MHS is currently in research preview.\n\n[2]"
+        },
+        {
+          "id": "c09",
+          "question": "compare alignment faking and red teaming",
+          "searches": [
+            "What is alignment faking?",
+            "What is red teaming?"
+          ],
+          "invalid_citations": 0,
+          "citations": 2,
+          "parts_cited": [
+            true,
+            true
+          ],
+          "documents": [
+            "research_alignment-faking.md",
+            "research_emergent-misalignment-reward-hacking.md",
+            "news_challenges-in-red-teaming-ai-systems.md"
+          ],
+          "answer": "### What is Alignment Faking?\n\nAlignment faking refers to situations where an entity appears to share certain views or values but is actually pretending to do so for ulterior motives. In literature and real life, this behavior can manifest in characters like Iago from Shakespeare’s *Othello*, who pretends to be a loyal friend while subverting the main character [1].\n\n### What is Red Teaming?\n\nRed teaming involves adversarially testing technological systems to identify potential vulnerabilities, which is crucial for improving the safety and security of AI systems. Red teaming can take various forms such as multilingual and multicultural red teaming or automated red teaming where models are used to generate attacks that might elicit specific behaviors [3]."
+        },
+        {
+          "id": "c10",
+          "question": "Parle-moi de la certification ISO 42001 et du protocole MCP",
+          "searches": [
+            "Parle-moi de la certification ISO 42001.",
+            "Quel est le protocole MCP?"
+          ],
+          "invalid_citations": 0,
+          "citations": 4,
+          "parts_cited": [
+            true,
+            true
+          ],
+          "documents": [
+            "news_anthropic-achieves-iso-42001-certification-for-responsible-ai.md",
+            "news_cyber-verification-program.md",
+            "news_ust-claude.md",
+            "research_code-execution-with-mcp.md",
+            "news_model-context-protocol.md",
+            "news_our-framework-for-developing-safe-and-trustworthy-agents.md",
+            "news_bengaluru-office-partnerships-across-india.md"
+          ],
+          "answer": "### Certification ISO 42001\n\nAnthropic has achieved accredited certification under the new ISO/IEC 42001:2023 standard for their AI management system [1]. This certification underscores Anthropic's commitment to AI safety and responsible development, providing independent validation that they have implemented a comprehensive framework to identify, assess, and mitigate potential risks associated with their AI systems. The key elements include policies and processes ensuring AI systems are designed, developed, and deployed in an ethical, secure, and accountable manner [1].\n\n### Protocole MCP\n\nThe Model Context Protocol (MCP) is an open standard for connecting AI agents to external systems. It aims to help frontier models produce better, more relevant responses by enabling connections to content repositories, business tools, and development environments. Since its launch in November 2024, MCP has seen rapid adoption, with thousands of servers built and SDKs available for major programming languages [4][5]."
+        }
+      ]
+    }
+  ]
+}

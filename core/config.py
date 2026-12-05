@@ -51,7 +51,10 @@ LLM_MAX_TOKENS = 1024
 # RAG / RECHERCHE
 # =============================================================================
 TOP_K = 8                          # Nombre de chunks finaux renvoyés
-MAX_CONTEXT_LENGTH = 4000          # Longueur max du contexte transmis au LLM
+MAX_CONTEXT_LENGTH = 4000          # Contexte transmis au LLM, par recherche (≈ 5 passages)
+                                   # Question composée : 4000 par sujet. Partager 4000 entre
+                                   # les sujets coupait des documents classés 3e à 5e
+                                   # (17/21 parties couvertes contre 20/21).
 RETRIEVAL_CANDIDATES = 40          # Candidats récupérés avant MMR / rerank
 MMR_LAMBDA = 0.7                   # 0 = diversité max, 1 = pertinence pure
 
