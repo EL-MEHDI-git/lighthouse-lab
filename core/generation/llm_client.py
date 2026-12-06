@@ -1,7 +1,7 @@
 """
 Client pour interagir avec Ollama (LLM local).
 """
-from typing import Optional
+from typing import Iterator, Optional
 import ollama
 from core.config import OLLAMA_HOST, LLM_MODEL, LLM_TEMPERATURE, LLM_MAX_TOKENS, LLM_NUM_CTX
 
@@ -105,3 +105,32 @@ def ensure_model_available(model_name: str) -> bool:
         return True
     except Exception:
         return False
+
+
+def stream_response(
+    prompt: str,
+    system_prompt: Optional[str] = None,
+    model: Optional[str] = None,
+    temperature: float = LLM_TEMPERATURE,
+    max_tokens: int = LLM_MAX_TOKENS,
+) -> Iterator[str]:
+    """
+    Comme generate_response, mais rend le texte morceau par morceau, dès que le
+    modèle l'écrit. Fermer le générateur (l'utilisateur arrête la réponse) ferme
+    la connexion à Ollama, qui arrête alors la génération.
+    """
+    messages = []
+    if system_prompt:
+        messages.append({"role": "system", "content": system_prompt})
+    messages.append({"role": "user", "content": prompt})
+
+    stream = get_ollama_client().chat(
+        model=model or LLM_MODEL,
+        messages=messages,
+        stream=True,
+        options={"temperature": temperature, "num_predict": max_tokens, "num_ctx": LLM_NUM_CTX},
+    )
+    for chunk in stream:
+        text = chunk["message"]["content"]
+        if text:
+            yield text

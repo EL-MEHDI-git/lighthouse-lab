@@ -245,6 +245,19 @@ button:disabled { cursor: default; }
 }
 .conversation-bar [data-tooltip]:hover::after { left: auto; right: 0; transform: none; }
 .only-narrow { display: none; }
+.rename { flex: 1; min-width: 0; }
+.rename input {
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  outline: none;
+  background: var(--surface);
+  box-shadow: var(--focus);
+  font-size: 14px;
+  font-weight: 500;
+}
 
 .transcript { flex: 1; overflow-y: auto; }
 .transcript.is-empty { display: flex; flex-direction: column; justify-content: center; }
@@ -425,6 +438,20 @@ button:disabled { cursor: default; }
 }
 .send:disabled { background: var(--selected); color: var(--text-3); }
 .composer-hint { margin: 8px 0 0; color: var(--text-3); font-size: 12px; text-align: center; }
+.notice { margin: 0 0 10px; color: var(--text-2); font-size: 13.5px; text-align: center; }
+/* Blinking cursor at the end of an answer being written. */
+.streaming .answer > :last-child::after {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 1em;
+  margin-left: 3px;
+  border-radius: 1px;
+  background: var(--accent);
+  vertical-align: -2px;
+  animation: blink 1s steps(2, start) infinite;
+}
+@keyframes blink { to { visibility: hidden; } }
 .error {
   margin: 0 0 10px;
   padding: 8px 12px;

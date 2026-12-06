@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import Markdown from 'react-markdown';
-import { ArrowUp, Check, Copy, FileText, Lighthouse } from 'lucide-react';
-import type { Turn } from '../api';
+import { ArrowUp, Check, Copy, FileText, Lighthouse, RotateCcw, Square } from 'lucide-react';
+import type { Passage, Stage, Turn } from '../api';
 import { groupSources } from './sources';
 
 const CITATION = /\[(\d+(?:\s*,\s*\d+)*)\]/g;
@@ -78,9 +78,10 @@ type TurnProps = {
   turn: Turn;
   showingContext: boolean;
   onShowContext: (highlight: number | null) => void;
+  onRegenerate?: () => void; // only on the last answer
 };
 
-export function TurnView({ turn, showingContext, onShowContext }: TurnProps) {
+export function TurnView({ turn, showingContext, onShowContext, onRegenerate }: TurnProps) {
   const titles = groupSources(turn.sources).map((document) => document.title);
   return (
     <article className="turn">
@@ -101,21 +102,53 @@ export function TurnView({ turn, showingContext, onShowContext }: TurnProps) {
             </button>
           )}
           <CopyButton text={turn.answer} />
+          {onRegenerate && (
+            <button type="button" className="reply-action" onClick={onRegenerate}>
+              <RotateCcw size={15} strokeWidth={1.75} aria-hidden="true" />
+              Regenerate
+            </button>
+          )}
         </div>
       </Reply>
     </article>
   );
 }
 
-export function PendingTurn({ question }: { question: string }) {
+export type Pending = {
+  question: string;
+  stage: Stage;
+  text: string;
+  searches: string[];
+  sources: Passage[];
+  regenerate: boolean;
+};
+
+function stageLabel(pending: Pending) {
+  if (pending.stage === 'understanding') return 'Understanding your question…';
+  if (pending.sources.length) {
+    const documents = groupSources(pending.sources).length;
+    return `Found ${documents} ${documents === 1 ? 'source' : 'sources'}, writing…`;
+  }
+  return 'Writing…';
+}
+
+/** The answer being written: status first, then the text as it streams in. */
+export function PendingTurn({ pending, onCite }: { pending: Pending; onCite: (n: number) => void }) {
+  const titles = groupSources(pending.sources).map((document) => document.title);
   return (
-    <div className="turn">
-      <p className="user-message">{question}</p>
+    <div className="turn" aria-busy="true">
+      <p className="user-message">{pending.question}</p>
       <Reply>
-        <p className="thinking" role="status">
-          <span className="dots" aria-hidden="true"><span /><span /><span /></span>
-          Understanding, searching and writing…
-        </p>
+        {pending.text ? (
+          <div className="streaming">
+            <Answer text={pending.text} titles={titles} onCite={onCite} />
+          </div>
+        ) : (
+          <p className="thinking" role="status">
+            <span className="dots" aria-hidden="true"><span /><span /><span /></span>
+            {stageLabel(pending)}
+          </p>
+        )}
       </Reply>
     </div>
   );
@@ -157,12 +190,14 @@ export function Welcome({ onAsk }: { onAsk: (question: string) => void }) {
 type ComposerProps = {
   value: string;
   busy: boolean;
+  streaming: boolean;
   inputRef: React.RefObject<HTMLTextAreaElement | null>;
   onChange: (value: string) => void;
   onSend: () => void;
+  onStop: () => void;
 };
 
-export function Composer({ value, busy, inputRef, onChange, onSend }: ComposerProps) {
+export function Composer({ value, busy, streaming, inputRef, onChange, onSend, onStop }: ComposerProps) {
   const local = useRef<HTMLTextAreaElement | null>(null);
 
   // Grow with the text, up to the CSS max-height. Also refit when the box's width
@@ -209,9 +244,24 @@ export function Composer({ value, busy, inputRef, onChange, onSend }: ComposerPr
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={onKeyDown}
       />
-      <button type="submit" className="send" disabled={busy || !value.trim()} aria-label="Send">
-        <ArrowUp size={18} strokeWidth={2} aria-hidden="true" />
-      </button>
+      {/* Two keys = two distinct buttons. With one reused element, the click on
+          "stop" re-rendered it as the submit button before the browser finished
+          the click, and the question was sent again. */}
+      {streaming ? (
+        <button
+          key="stop"
+          type="button"
+          className="send"
+          onClick={(event) => { event.preventDefault(); onStop(); }}
+          aria-label="Stop the answer"
+        >
+          <Square size={13} strokeWidth={2.5} fill="currentColor" aria-hidden="true" />
+        </button>
+      ) : (
+        <button key="send" type="submit" className="send" disabled={busy || !value.trim()} aria-label="Send">
+          <ArrowUp size={18} strokeWidth={2} aria-hidden="true" />
+        </button>
+      )}
     </form>
   );
 }

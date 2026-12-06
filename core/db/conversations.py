@@ -85,29 +85,43 @@ def _previous_turn(cursor, conversation_id, request_id, question):
     return _turn(row)
 
 
-def prepare_turn(owner_id, conversation_id, request_id, question):
+def prepare_turn(owner_id, conversation_id, request_id, question, regenerate=False):
+    """Read what a new answer needs: the chat, its recent history, or the saved turn
+    if this request was already answered (a retried request).
+
+    With `regenerate`, the last turn is the one being replaced: it must ask the same
+    question, it is left out of the history, and `chat["replace_request_id"]` names it
+    for save_turn.
+    """
     with closing(get_connection()) as conn, conn.cursor(cursor_factory=RealDictCursor) as cursor:
         chat = _conversation(cursor, owner_id, conversation_id)
         previous = _previous_turn(cursor, conversation_id, request_id, question)
         if previous is not None:
             return chat, [], {**previous, "title": chat["title"]}
 
-        # Les derniers échanges complets, du plus ancien au plus récent.
+        # Les derniers échanges complets (un de plus si le dernier va être remplacé).
         cursor.execute(
-            TURN_QUERY + " AND question.position <= %s ORDER BY question.position DESC LIMIT %s",
-            (conversation_id, chat["version"] * 2, HISTORY_EXCHANGES),
+            TURN_QUERY + " ORDER BY question.position DESC LIMIT %s",
+            (conversation_id, HISTORY_EXCHANGES + (1 if regenerate else 0)),
         )
-        history = [
-            Exchange(row["question"], row["answer"], row["searches"]) for row in reversed(cursor.fetchall())
-        ]
+        rows = cursor.fetchall()
+        if regenerate:
+            if not rows or rows[0]["question"] != question:
+                raise ConversationConflict()
+            chat = {**chat, "replace_request_id": rows[0]["request_id"]}
+            rows = rows[1:]
+        history = [Exchange(row["question"], row["answer"], row["searches"]) for row in reversed(rows)]
         return chat, history, None
 
 
 def save_turn(owner_id, conversation_id, request_id, version, question, answer, sources,
-              searches=(), title=None):
+              searches=(), title=None, replace_request_id=None):
     """Save one exchange. `searches` are the searches the answer ran (empty for small talk);
-    `title` is the generated title, or None to keep the current one.
+    `title` is the generated title, or None to keep the current one; `replace_request_id`
+    names the turn this one replaces (regenerate), deleted in the same transaction.
 
+    `version` is the chat version read before generating: if anything changed the chat
+    since (another tab), the write is refused rather than mixed in.
     The first message stays as a provisional title until a generated title replaces it,
     once: `title_generated` stops any later or concurrent request from renaming the chat.
     """
@@ -119,13 +133,24 @@ def save_turn(owner_id, conversation_id, request_id, version, question, answer, 
         if chat["version"] != version:
             raise ConversationConflict()
 
+        if replace_request_id is not None:
+            cursor.execute(
+                "DELETE FROM conversation_messages WHERE conversation_id = %s AND request_id = %s",
+                (conversation_id, replace_request_id),
+            )
+        # Positions continue after the last message: they only order the messages.
+        cursor.execute(
+            "SELECT COALESCE(MAX(position), 0) AS last FROM conversation_messages WHERE conversation_id = %s",
+            (conversation_id,),
+        )
+        last = cursor.fetchone()["last"]
         cursor.executemany(
             """INSERT INTO conversation_messages
                (conversation_id, position, request_id, role, content, sources, searches)
                VALUES (%s, %s, %s, %s, %s, %s, %s)""",
             [
-                (conversation_id, version * 2 + 1, request_id, "user", question, Json([]), Json([])),
-                (conversation_id, version * 2 + 2, request_id, "assistant", answer, Json(sources),
+                (conversation_id, last + 1, request_id, "user", question, Json([]), Json([])),
+                (conversation_id, last + 2, request_id, "assistant", answer, Json(sources),
                  Json(list(searches))),
             ],
         )
@@ -143,3 +168,29 @@ def save_turn(owner_id, conversation_id, request_id, version, question, answer, 
             "id": request_id, "question": question, "answer": answer, "sources": sources,
             "searches": list(searches), "title": cursor.fetchone()["title"],
         }
+
+
+def rename_conversation(owner_id, conversation_id, title):
+    """Give the chat a title chosen by the user; it is never replaced by a generated one."""
+    with closing(get_connection()) as conn, conn, conn.cursor(cursor_factory=RealDictCursor) as cursor:
+        cursor.execute(
+            """UPDATE conversations SET title = %s, title_generated = true
+               WHERE owner_id = %s AND id = %s
+               RETURNING id, title""",
+            (title, owner_id, conversation_id),
+        )
+        row = cursor.fetchone()
+        if row is None:
+            raise ConversationNotFound()
+        return row
+
+
+def delete_conversation(owner_id, conversation_id):
+    """Delete the chat; its messages and passages go with it (ON DELETE CASCADE)."""
+    with closing(get_connection()) as conn, conn, conn.cursor() as cursor:
+        cursor.execute(
+            "DELETE FROM conversations WHERE owner_id = %s AND id = %s RETURNING id",
+            (owner_id, conversation_id),
+        )
+        if cursor.fetchone() is None:
+            raise ConversationNotFound()
