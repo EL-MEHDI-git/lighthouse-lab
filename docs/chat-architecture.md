@@ -98,6 +98,9 @@ index par propriétaire et date de modification.
 | `POST /api/conversations` | Créer un chat à partir de son UUID client et retourner sa fiche |
 | `GET /api/conversations/{id}` | Charger le chat, ses messages ordonnés, leurs sources et leurs recherches |
 | `POST /api/conversations/{id}/messages` | Poser une question, enregistrer l’échange et retourner l’échange enregistré avec le titre du chat |
+| `POST /api/conversations/{id}/messages/stream` | Même chose, réponse envoyée au fil de l’eau (NDJSON : `status`, `plan` avec les sources, `token`, puis `done` avec l’échange enregistré). Avec `regenerate`, remplace le dernier échange. Si le client arrête la lecture, rien n’est enregistré |
+| `PATCH /api/conversations/{id}` | Renommer le chat ; un titre choisi n’est plus remplacé par un titre généré |
+| `DELETE /api/conversations/{id}` | Supprimer le chat, ses messages et ses passages |
 
 L’API rattache les chats au profil local défini par `LIGHTHOUSE_LOCAL_OWNER`,
 avec `local` par défaut. Toute personne qui accède à cette instance partage ce
@@ -117,6 +120,13 @@ conversation. L’identité du propriétaire viendra du serveur.
    dont il ignore le résultat. Si l’échange correspondant existe déjà, l’API le
    renvoie. Si une autre requête a modifié le chat entre la lecture et l’écriture,
    l’API signale un conflit pour que le client recharge le chat avant de réessayer.
+4. **Régénérer** remplace le dernier échange : la question doit être la même, et
+   l’ancien échange est supprimé dans la même transaction que l’insertion du
+   nouveau. Un arrêt pendant la régénération garde donc l’ancienne réponse.
+
+La version est un compteur de modifications, pas une position : les positions des
+messages suivent le dernier message enregistré, ce qui permet de remplacer un
+échange sans trou ni collision.
 
 La conservation des messages et la taille de l’historique envoyé au modèle sont
 deux paramètres indépendants : tous les messages restent en base, le pipeline

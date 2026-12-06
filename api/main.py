@@ -1,11 +1,12 @@
 """Local HTTP entry point for the Lighthouse workspace."""
 
+import json
 import logging
 import os
 from uuid import UUID
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response, StreamingResponse
 from psycopg2 import Error as DatabaseError
 from pydantic import BaseModel, Field
 
@@ -70,6 +71,11 @@ class ConversationSummary(BaseModel):
 class TurnRequest(BaseModel):
     request_id: UUID
     question: str = Field(max_length=4000)
+    regenerate: bool = False  # remplace le dernier échange (même question, nouvelle réponse)
+
+
+class RenameRequest(BaseModel):
+    title: str = Field(min_length=1, max_length=120)
 
 
 class TurnResponse(AskResponse):
@@ -117,24 +123,31 @@ def get_conversation(conversation_id: UUID):
     return conversations.get_conversation(LOCAL_OWNER, str(conversation_id))
 
 
-@app.post("/api/conversations/{conversation_id}/messages", response_model=SentTurn)
-def send_message(conversation_id: UUID, request: TurnRequest):
+@app.patch("/api/conversations/{conversation_id}", response_model=ConversationSummary)
+def rename_conversation(conversation_id: UUID, request: RenameRequest):
+    title = " ".join(request.title.split())
+    if not title:
+        raise HTTPException(status_code=422, detail="Enter a title.")
+    return conversations.rename_conversation(LOCAL_OWNER, str(conversation_id), title)
+
+
+@app.delete("/api/conversations/{conversation_id}", status_code=204)
+def delete_conversation(conversation_id: UUID):
+    conversations.delete_conversation(LOCAL_OWNER, str(conversation_id))
+    return Response(status_code=204)
+
+
+def _prepare(conversation_id: UUID, request: TurnRequest):
     question = request.question.strip()
     if not question:
         raise HTTPException(status_code=422, detail="Enter a question.")
+    chat, history, previous = conversations.prepare_turn(
+        LOCAL_OWNER, str(conversation_id), str(request.request_id), question, request.regenerate,
+    )
+    return question, chat, history, previous
 
-    chat_id = str(conversation_id)
-    request_id = str(request.request_id)
-    chat, history, previous = conversations.prepare_turn(LOCAL_OWNER, chat_id, request_id, question)
-    if previous is not None:
-        return previous
 
-    try:
-        result = pipeline.answer(question, history)
-    except Exception:
-        logger.exception("RAG query failed")
-        raise HTTPException(status_code=503, detail="Lighthouse could not generate a response.") from None
-
+def _save(conversation_id: UUID, request: TurnRequest, question: str, chat: dict, result: dict) -> dict:
     # Titre : une seule fois, au premier échange documentaire (pas sur « Bonjour »).
     title = None
     if not chat["title_generated"] and result.get("intent") == Intent.QUESTION:
@@ -142,6 +155,65 @@ def send_message(conversation_id: UUID, request: TurnRequest):
 
     sources = [Passage(**source).model_dump() for source in result["sources"]]
     return conversations.save_turn(
-        LOCAL_OWNER, chat_id, request_id, chat["version"], question, result["answer"], sources,
-        result["searches"], title,
+        LOCAL_OWNER, str(conversation_id), str(request.request_id), chat["version"], question,
+        result["answer"], sources, result["searches"], title, chat.get("replace_request_id"),
     )
+
+
+@app.post("/api/conversations/{conversation_id}/messages", response_model=SentTurn)
+def send_message(conversation_id: UUID, request: TurnRequest):
+    question, chat, history, previous = _prepare(conversation_id, request)
+    if previous is not None:
+        return previous
+    try:
+        result = pipeline.answer(question, history)
+    except Exception:
+        logger.exception("RAG query failed")
+        raise HTTPException(status_code=503, detail="Lighthouse could not generate a response.") from None
+    return _save(conversation_id, request, question, chat, result)
+
+
+def _event(payload: dict) -> str:
+    """One NDJSON line: a JSON object per line, sent as soon as it is ready."""
+    return json.dumps(payload, ensure_ascii=False, default=str) + "\n"
+
+
+@app.post("/api/conversations/{conversation_id}/messages/stream")
+def stream_message(conversation_id: UUID, request: TurnRequest):
+    """Same as send_message, but the answer arrives as it is written.
+
+    Events, one JSON object per line (NDJSON):
+        status  {"stage": "understanding" | "writing"}
+        plan    {"searches": [...], "sources": [...]}      before the text, questions only
+        token   {"text": "..."}                            many times
+        done    {"turn": {...}}                            the saved turn, with the chat title
+        error   {"detail": "...", "status": 409 | 503}
+    If the client stops reading (stop button), generation stops and nothing is saved.
+    """
+    question, chat, history, previous = _prepare(conversation_id, request)
+
+    def events():
+        if previous is not None:
+            yield _event({"type": "done", "turn": SentTurn(**previous).model_dump(mode="json")})
+            return
+        result = None
+        try:
+            for event in pipeline.answer_stream(question, history):
+                if event["type"] == "result":
+                    result = event
+                elif event["type"] == "plan":
+                    sources = [Passage(**source).model_dump() for source in event["sources"]]
+                    yield _event({**event, "sources": sources})
+                else:
+                    yield _event(event)
+            saved = _save(conversation_id, request, question, chat, result)
+        except conversations.ConversationConflict:
+            yield _event({"type": "error", "status": 409, "detail": "The conversation changed. Reload it and retry."})
+            return
+        except Exception:
+            logger.exception("RAG stream failed")
+            yield _event({"type": "error", "status": 503, "detail": "Lighthouse could not generate a response."})
+            return
+        yield _event({"type": "done", "turn": SentTurn(**saved).model_dump(mode="json")})
+
+    return StreamingResponse(events(), media_type="application/x-ndjson")

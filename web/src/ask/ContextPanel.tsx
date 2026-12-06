@@ -66,7 +66,9 @@ export function ContextPanel({ turn, highlight, onClose }: Props) {
                 </>
               ) : (
                 <p className="context-empty">
-                  {turn.sources.length ? 'Not recorded for this older answer.' : 'No search: a conversation reply.'}
+                  {turn.id === 'pending'
+                    ? 'Understanding your question…'
+                    : turn.sources.length ? 'Not recorded for this older answer.' : 'No search: a conversation reply.'}
                 </p>
               )}
             </section>

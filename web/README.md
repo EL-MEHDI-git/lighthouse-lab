@@ -29,7 +29,7 @@ Ouvre l’URL affichée par Vite : elle mène au module **Ask**. Pose une questi
 |---|---|
 | Barre des modules (à gauche) | Un module par outil (Ask aujourd’hui, Veille ensuite), thème clair ou sombre en bas |
 | Liste du module | Pour Ask : nouveau chat, recherche dans les titres, conversations sauvegardées |
-| Conversation | Réponses mises en page comme un document, citations [n] cliquables, copie |
+| Conversation | Réponses affichées mot à mot (bouton d’arrêt : rien n’est enregistré), mises en page comme un document, citations [n] cliquables, copier, régénérer la dernière réponse ; renommer et supprimer le chat depuis la barre du haut |
 | Contexte (à droite) | Pour la réponse choisie : recherches lancées (suivi réécrit, question découpée), sources numérotées et leurs extraits |
 
 Chaque module a son URL (`/ask`, `/ask/<id>` pour un chat sauvegardé) : un lien ou

@@ -803,6 +803,7 @@ impression subjective. On ne peut pas améliorer ce qu'on ne mesure pas.
 - [x] **8e. Compréhension, passe 2** — questions composées : une recherche par sujet, citations [n]
 - [x] **8f. Compréhension, passe 3** — questions de suivi réécrites avec l'historique avant la recherche
 - [x] **8g. Espace de travail** — barre de modules, thème clair et sombre, panneau de contexte (recherches et sources)
+- [x] **8h. Réponses en streaming** — texte affiché mot à mot, arrêt, régénération, renommer et supprimer un chat
 - [ ] **9. Authentification multi-utilisateur** — accès aux conversations par compte
 
 > **Ordre choisi :** données propres → diversité → hybrid → rerank → **mesure** → contexte.

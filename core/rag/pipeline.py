@@ -2,7 +2,7 @@
 Pipeline RAG complet: Retrieval-Augmented Generation.
 Orchestre la recherche, la génération et la mémoire.
 """
-from typing import Optional
+from typing import Iterator, Optional
 from core.config import (
     TOP_K,
     MAX_CONTEXT_LENGTH,
@@ -13,7 +13,7 @@ from core.config import (
 )
 from core.rag.context import build_context
 from core.retrieval.search import search
-from core.generation.llm_client import generate_response
+from core.generation.llm_client import generate_response, stream_response
 from core.generation.prompts import (
     RAG_PARTS_PROMPT,
     RAG_SYSTEM_PROMPT,
@@ -92,16 +92,51 @@ class RAGPipeline:
 
     def answer(self, question: str, history: Optional[list[Exchange]] = None) -> dict:
         """
-        Génère une réponse à partir de la question et des derniers échanges.
+        Génère une réponse complète (CLI, évaluations). Voir _prepare pour les étapes.
+        """
+        prepared = self._prepare(question, history or [])
+        response = generate_response(**prepared["generation"], temperature=self.temperature)
+        return {"answer": response, **prepared["result"]}
+
+    def answer_stream(self, question: str, history: Optional[list[Exchange]] = None) -> Iterator[dict]:
+        """
+        Même réponse qu'answer(), rendue au fil de l'eau pour l'interface :
+
+            {"type": "status", "stage": "understanding"}
+            {"type": "plan", "searches": [...], "sources": [...]}   question seulement
+            {"type": "status", "stage": "writing"}
+            {"type": "token", "text": "..."}                         plusieurs fois
+            {"type": "result", "answer": ..., "sources": ..., ...}  à la fin
+
+        Les sources arrivent avant le texte : les citations [n] sont cliquables
+        pendant que la réponse s'écrit.
+        """
+        yield {"type": "status", "stage": "understanding"}
+        prepared = self._prepare(question, history or [])
+        result = prepared["result"]
+        if result["intent"] == Intent.QUESTION:
+            yield {"type": "plan", "searches": result["searches"], "sources": result["sources"]}
+        yield {"type": "status", "stage": "writing"}
+        parts = []
+        for text in stream_response(**prepared["generation"], temperature=self.temperature):
+            parts.append(text)
+            yield {"type": "token", "text": text}
+        yield {"type": "result", "answer": "".join(parts), **result}
+
+    def _prepare(self, question: str, history: list[Exchange]) -> dict:
+        """
+        Tout ce qui précède l'écriture de la réponse :
 
         1. Compréhension : conversation ou question ? Quelles recherches lancer ?
            Elle lit l'historique compact et réécrit une question de suivi
            (« et ses inconvénients ? ») en recherche autonome.
-        2. Conversation → réponse directe, sans recherche ni sources.
+        2. Conversation → prompt de réponse directe, sans recherche ni sources.
         3. Question → une recherche par sujet, contexte partagé entre les
-           recherches, une seule réponse qui cite ses documents [n].
+           recherches, prompt qui demande de citer les documents [n].
+
+        Retourne les arguments du modèle (« generation ») et les métadonnées de
+        la réponse (« result »).
         """
-        history = history or []
         plan = understand(question, for_understanding(history)) if UNDERSTANDING_ENABLED else FALLBACK
         if plan.intent == Intent.SMALL_TALK:
             return self._small_talk(question, history, detect_language(question))
@@ -119,23 +154,23 @@ class RAGPipeline:
             # la réécriture ne sert qu'à la recherche.
             user_prompt = f"Conversation history:\n{for_answer(history)}\n\n{user_prompt}"
 
-        response = generate_response(
-            prompt=user_prompt,
-            system_prompt=RAG_SYSTEM_PROMPT.format(context=context.text),
-            model=self.model,
-            temperature=self.temperature,
-        )
-        # Sources = les passages que le modèle a vus, dans l'ordre des numéros [n].
         return {
-            "answer": response,
-            "context": context.text,
-            "sources": context.passages,
-            "searches": searches,
-            "intent": Intent.QUESTION,
+            "generation": {
+                "prompt": user_prompt,
+                "system_prompt": RAG_SYSTEM_PROMPT.format(context=context.text),
+                "model": self.model,
+            },
+            # Sources = les passages que le modèle a vus, dans l'ordre des numéros [n].
+            "result": {
+                "context": context.text,
+                "sources": context.passages,
+                "searches": searches,
+                "intent": Intent.QUESTION,
+            },
         }
 
     def _small_talk(self, message: str, history: list[Exchange], language: Optional[str] = None) -> dict:
-        """Répond à un message de conversation sans lancer la recherche."""
+        """Prépare la réponse à un message de conversation, sans recherche."""
         # Rôles explicites : sinon le modèle confond qui remercie qui. La langue
         # est donnée explicitement (détectée sur le message seul) : sinon le
         # modèle suivait la langue de l'historique, ou mélangeait deux langues.
@@ -145,13 +180,10 @@ class RAGPipeline:
             prompt = f"Conversation so far:\n{for_understanding(history)}\n\n{prompt}"
         # Même modèle que la compréhension (déjà chargé) : llama3.2 confondait
         # les rôles et répondait dans la langue de l'historique.
-        response = generate_response(
-            prompt=prompt,
-            system_prompt=SMALL_TALK_SYSTEM_PROMPT,
-            model=UNDERSTANDING_MODEL,
-            temperature=self.temperature,
-        )
-        return {"answer": response, "context": "", "sources": [], "searches": [], "intent": Intent.SMALL_TALK}
+        return {
+            "generation": {"prompt": prompt, "system_prompt": SMALL_TALK_SYSTEM_PROMPT, "model": UNDERSTANDING_MODEL},
+            "result": {"context": "", "sources": [], "searches": [], "intent": Intent.SMALL_TALK},
+        }
 
     def clear_session(self, session_id: str):
         """Efface l'historique d'une session."""
