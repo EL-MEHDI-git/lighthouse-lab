@@ -178,6 +178,7 @@ lighthouse-lab/
 ├── data/
 │   ├── raw/                # Documents scrapés (corpus actif)
 │   └── backup/             # Anciens corpus (non ingérés)
+├── tests/                  # Tests unitaires (pytest), sans base ni modèle
 ├── scripts/
 │   ├── scrape_anthropic.py # Web scraper (trafilatura)
 │   ├── ingest.py           # Ingestion + déduplication
@@ -809,6 +810,27 @@ impression subjective. On ne peut pas améliorer ce qu'on ne mesure pas.
 > Et sans golden set, on ne sait pas si une couche aide — le reranker en est la preuve.
 
 ## Development
+
+### Tests unitaires
+
+```bash
+venv/bin/pip install -r requirements-dev.txt   # une fois : ajoute pytest
+venv/bin/python -m pytest                      # toute la suite (~2 s)
+venv/bin/python -m pytest tests/test_context.py -v   # un fichier, test par test
+```
+
+Les tests ne demandent ni PostgreSQL ni Ollama : les appels au modèle et à la base sont
+remplacés par des doublures (`monkeypatch`). Ils complètent les scripts d'évaluation :
+un test vérifie qu'une règle du code reste vraie (ex. une recherche n'apparaît qu'une fois),
+une évaluation mesure la qualité sur des données (ex. Recall@5).
+
+| Fichier | Ce qu'il protège |
+|---|---|
+| `tests/test_context.py` | numérotation des documents [n], budget par recherche, passages non répétés |
+| `tests/test_understanding.py` | nettoyage et plafond des recherches, règle de réparation, repli sûr si le modèle échoue |
+| `tests/test_history.py` | fenêtre en échanges complets, historique compact et complet |
+| `tests/test_titles.py` | nettoyage des titres, titre provisoire gardé si la génération échoue |
+| `tests/test_api.py` | routes de l'API : recherches sauvegardées, titre généré une fois, requête rejouée, erreur 503 |
 
 ### Adding New Documents
 
