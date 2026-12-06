@@ -144,7 +144,7 @@ recherche autonome : « What are the drawbacks of contextual retrieval? ».
 - **Un nouveau sujet n’hérite pas de l’ancien.** « What is MCP? » après une
   question sur ASL-3 reste « What is MCP? ».
 
-`scripts/eval_followup.py` le mesure sur 18 conversations : 2/16 suivis trouvés
+`scripts/eval_followup.py` le mesure sur 20 conversations : 2/16 suivis trouvés
 avec le message brut, 16/16 avec la réécriture, et aucun changement de sujet
 contaminé. La fenêtre de contexte des réponses passe à 8 192 tokens : trois
 recherches et trois échanges atteignent ~3 500 tokens de prompt, au bord des
