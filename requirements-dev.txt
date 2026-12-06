@@ -1,0 +1,3 @@
+# Outils de développement (pas nécessaires pour lancer l'application)
+-r requirements.txt
+pytest==9.2.0
