@@ -2,6 +2,11 @@
 
 AI-powered knowledge platform for illuminating information and assisting decision-making.
 
+![Lighthouse Lab : le module Ask en thème clair — une question de suivi réécrite en recherche autonome, réponse citée et panneau Contexte avec la source](docs/images/lighthouse-ask-light.png)
+
+*Le module **Ask** : la question de suivi « what is its drawbacks ! » est réécrite en recherche
+autonome (panneau **Context**, à droite), la réponse s'affiche mot à mot et cite ses sources [n].*
+
 ## Overview
 
 Lighthouse is a RAG (Retrieval-Augmented Generation) system designed to:
