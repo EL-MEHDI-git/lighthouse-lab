@@ -2,10 +2,14 @@
 
 AI-powered knowledge platform for illuminating information and assisting decision-making.
 
-![Lighthouse Lab : le module Ask en thème clair — une question de suivi réécrite en recherche autonome, réponse citée et panneau Contexte avec la source](docs/images/lighthouse-ask-light.png)
+**Accueil** — l'espace de travail : barre des modules, conversations sauvegardées, exemples de questions.
 
-*Le module **Ask** : la question de suivi « what is its drawbacks ! » est réécrite en recherche
-autonome (panneau **Context**, à droite), la réponse s'affiche mot à mot et cite ses sources [n].*
+![Lighthouse Lab : l'écran d'accueil du module Ask en thème clair, avec la liste des conversations et quatre exemples de questions](docs/images/lighthouse-home-light.png)
+
+**Exemple** — la question de suivi « what is its drawbacks ! » est réécrite en recherche autonome
+(panneau **Context**, à droite) ; la réponse s'affiche mot à mot et cite ses sources [n].
+
+![Lighthouse Lab : une question de suivi réécrite en recherche autonome, la réponse citée et le panneau Contexte avec la source](docs/images/lighthouse-example-light.png)
 
 ## Overview
 
